@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BITCOIN TAP — Крипто-Майнинг Кликер</title>
+    <style>
+        /* =====================================================================
+           1. АВТОНОМНЫЕ СТИЛИ (TELEGRAM MINI APP / BITCOIN NEON)
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-dark: #06080f;
+            --bg-panel: rgba(18, 24, 38, 0.84);
+            --btc-orange: #f7931a;
+            --btc-gold: #fbbf24;
+            --btc-amber: #d97706;
+            --neon-cyan: #38bdf8;
+            --neon-green: #34d399;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #2a1805 0%, #090d16 52%, #04060b 100%);
+            color: var(--text-main);
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 460px;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: linear-gradient(180deg, rgba(20, 16, 12, 0.72) 0%, rgba(6, 9, 17, 0.98) 100%);
+            box-shadow: 0 0 65px rgba(247, 147, 26, 0.16);
+        }
+
+        .glass {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 800;
+            border-radius: 12px;
+            transition: transform 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.94);
+        }
+
+        .btn-btc {
+            background: linear-gradient(135deg, #fde047 0%, #f7931a 65%, #ea580c 100%);
+            color: #1c1002;
+            box-shadow: 0 4px 16px rgba(247, 147, 26, 0.36);
+        }
+
+        .btn-cyan {
+            background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-disabled {
+            background: rgba(30, 41, 59, 0.85);
+            color: #64748b;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: not-allowed;
+        }
+
+        /* =====================================================================
+           2. ШАПКА, СТАТИСТИКА И ПРОГРЕСС ЛИГИ
+           ===================================================================== */
+        .header {
+            padding: 12px 14px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .avatar-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #fde047, #f7931a);
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(247, 147, 26, 0.4);
+            flex-shrink: 0;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            background: #0d121d;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            color: #f7931a;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .stars-pill {
+            padding: 5px 8px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(56, 189, 248, 0.16) 100%);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fde047;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.18);
+        }
+
+        .stars-pill:active {
+            transform: scale(0.95);
+        }
+
+        .stars-plus {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1c1002;
+            font-size: 12px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .icon-pill {
+            padding: 6px 8px;
+            border-radius: 11px;
+            background: rgba(30, 41, 59, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-pill:active {
+            transform: scale(0.95);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .stat-box {
+            padding: 7px 6px;
+            text-align: center;
+            border-radius: 14px;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+
+        .stat-val {
+            font-size: 12.5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34d399;
+            display: inline-block;
+            animation: pulseAnim 1.8s infinite;
+        }
+
+        @keyframes pulseAnim {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        .rank-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f7931a 0%, #fde047 65%, #38bdf8 100%);
+            transition: width 0.25s ease;
+        }
+
+        /* =====================================================================
+           3. ОСНОВНАЯ ОБЛАСТЬ ВКЛАДОК И 3D-МОНЕТА BITCOIN
+           ===================================================================== */
+        .main-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 8px 14px 16px;
+            scrollbar-width: none;
+        }
+
+        .tab-view::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-view.active {
+            display: flex;
+        }
+
+        .tap-screen {
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .balance-wrap {
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .balance-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .balance-num {
+            font-size: clamp(32px, 8vw, 44px);
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            text-shadow: 0 2px 18px rgba(247, 147, 26, 0.35);
+        }
+
+        .balance-unit {
+            font-size: 11px;
+            font-weight: 800;
+            color: #f7931a;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+
+        .turbo-banner {
+            display: none;
+            margin-top: 4px;
+            padding: 3px 13px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ea580c, #facc15);
+            color: #1c1002;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            box-shadow: 0 0 18px rgba(247, 147, 26, 0.75);
+            animation: pulseAnim 0.8s infinite;
+        }
+
+        .turbo-banner.active {
+            display: inline-block;
+        }
+
+        .coin-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .coin-halo {
+            position: absolute;
+            width: min(72vw, 276px);
+            height: min(72vw, 276px);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(247, 147, 26, 0.25) 0%, rgba(56, 189, 248, 0.08) 55%, transparent 72%);
+            pointer-events: none;
+            animation: haloPulse 3.5s ease-in-out infinite;
+        }
+
+        @keyframes haloPulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.07); opacity: 1; }
+        }
+
+        .btc-coin-outer {
+            width: min(65vw, 254px);
+            height: min(65vw, 254px);
+            border-radius: 50%;
+            padding: 6px;
+            background: linear-gradient(145deg, #fef08a 0%, #f7931a 48%, #9a3412 100%);
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.75),
+                0 0 42px rgba(247, 147, 26, 0.45),
+                inset 0 2px 10px rgba(255, 255, 255, 0.65);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btc-coin-outer.turbo-glow {
+            background: linear-gradient(145deg, #ffffff 0%, #fde047 35%, #f97316 80%, #ef4444 100%);
+            box-shadow:
+                0 0 50px rgba(250, 204, 21, 0.9),
+                0 0 90px rgba(249, 115, 22, 0.65),
+                inset 0 0 18px rgba(255, 255, 255, 0.85);
+        }
+
+        .btc-coin-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 25%, #fde047 0%, #f7931a 55%, #b45309 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                inset 0 6px 18px rgba(255, 255, 255, 0.5),
+                inset 0 -10px 22px rgba(120, 53, 15, 0.75);
+        }
+
+        .btc-coin-inner::after {
+            content: '';
+            position: absolute;
+            top: -55%;
+            left: -55%;
+            width: 210%;
+            height: 210%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0) 50%);
+            pointer-events: none;
+        }
+
+        .energy-footer {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-bottom: 4px;
+        }
+
+        .energy-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .energy-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .energy-bar-track {
+            width: 100%;
+            height: 11px;
+            background: #0f172a;
+            border-radius: 999px;
+            padding: 2px;
+            border: 1px solid rgba(247, 147, 26, 0.4);
+        }
+
+        .energy-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f7931a 0%, #fde047 100%);
+            box-shadow: 0 0 12px rgba(247, 147, 26, 0.65);
+            transition: width 0.15s ease;
+        }
+
+        @keyframes floatNumber {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -40%) scale(0.85);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(-50%, -95%) scale(1.18);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -215%) scale(1);
+            }
+        }
+
+        .float-dmg {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 900;
+            font-size: 24px;
+            color: #fde047;
+            text-shadow: 0 2px 10px rgba(247, 147, 26, 0.95), 0 0 20px rgba(234, 88, 12, 0.85);
+            z-index: 100;
+            animation: floatNumber 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .float-dmg.crit {
+            font-size: 29px;
+            color: #ffffff;
+            text-shadow: 0 0 14px #fde047, 0 0 26px #f97316, 0 0 36px #ef4444;
+        }
+
+        /* =====================================================================
+           4. КАРТОЧКИ УСИЛЕНИЙ, ФЕРМЫ И ЗАДАНИЙ
+           ===================================================================== */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .section-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .balance-chip {
+            padding: 6px 11px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--btc-gold);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            border-color: rgba(247, 147, 26, 0.28);
+        }
+
+        .sub-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--btc-orange);
+            margin: 6px 0 6px 2px;
+        }
+
+        .cards-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding-bottom: 16px;
+        }
+
+        .item-card {
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .item-card.affordable {
+            border-color: rgba(247, 147, 26, 0.45);
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: rgba(12, 18, 30, 0.92);
+            border: 1px solid rgba(247, 147, 26, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .item-name {
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lvl-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(247, 147, 26, 0.18);
+            color: #fde047;
+            border: 1px solid rgba(247, 147, 26, 0.35);
+            flex-shrink: 0;
+        }
+
+        .item-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-gain {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--neon-green);
+            margin-top: 3px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 8px;
+        }
+
+        .cat-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: rgba(12, 18, 30, 0.92);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .cat-btn {
+            padding: 7px 3px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .cat-btn.active {
+            background: rgba(247, 147, 26, 0.25);
+            border-color: rgba(247, 147, 26, 0.55);
+            color: #fde047;
+        }
+
+        .quest-progress-wrap {
+            width: 100%;
+            height: 6px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .quest-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f7931a, #34d399);
+            transition: width 0.25s ease;
+        }
+
+        .cipher-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(10, 15, 26, 0.95);
+            border: 1px solid rgba(247, 147, 26, 0.4);
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: #fde047;
+            font-weight: 800;
+            font-size: 12px;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .cipher-input::placeholder {
+            color: #64748b;
+            font-weight: 600;
+            text-transform: none;
+        }
+
+        /* =====================================================================
+           5. НИЖНЯЯ НАВИГАЦИЯ (6 ВКЛАДОК)
+           ===================================================================== */
+        .bottom-nav {
+            padding: 7px 8px 12px;
+            background: rgba(6, 9, 16, 0.96);
+            border-top: 1px solid rgba(247, 147, 26, 0.14);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 3px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 1px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s ease;
+            min-width: 0;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(180deg, rgba(247, 147, 26, 0.3) 0%, rgba(234, 88, 12, 0.14) 100%);
+            border-color: rgba(247, 147, 26, 0.5);
+            color: #fde047;
+        }
+
+        .nav-icon {
+            font-size: 15px;
+            line-height: 1;
+            margin-bottom: 3px;
+        }
+
+        .nav-text {
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .nav-dot {
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f7931a;
+            display: none;
+        }
+
+        .nav-dot.visible {
+            display: block;
+        }
+
+        /* =====================================================================
+           6. ЛИДЕРБОРД (ПОДИУМ ТОП-3 И СПИСОК 25 ИГРОКОВ)
+           ===================================================================== */
+        .podium-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.12fr 1fr;
+            gap: 7px;
+            align-items: end;
+            margin: 6px 0 12px;
+        }
+
+        .podium-card {
+            background: rgba(18, 24, 38, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 10px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .podium-card.rank-1 {
+            border-color: rgba(250, 204, 21, 0.65);
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.2) 0%, rgba(18, 24, 38, 0.92) 100%);
+            box-shadow: 0 0 24px rgba(247, 147, 26, 0.25);
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+
+        .podium-card.rank-2 {
+            border-color: rgba(203, 213, 225, 0.45);
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0.16) 0%, rgba(18, 24, 38, 0.9) 100%);
+        }
+
+        .podium-card.rank-3 {
+            border-color: rgba(217, 119, 6, 0.45);
+            background: linear-gradient(180deg, rgba(180, 83, 9, 0.16) 0%, rgba(18, 24, 38, 0.9) 100%);
+        }
+
+        .podium-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(10, 15, 28, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            margin: 4px 0 5px;
+            border: 2px solid rgba(247, 147, 26, 0.45);
+        }
+
+        .lb-row {
+            padding: 10px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 9px;
+        }
+
+        .lb-row.is-me {
+            border-color: rgba(247, 147, 26, 0.85);
+            background: linear-gradient(90deg, rgba(247, 147, 26, 0.22) 0%, rgba(234, 88, 12, 0.12) 100%);
+            box-shadow: 0 0 18px rgba(247, 147, 26, 0.2);
+        }
+
+        .lb-rank-num {
+            width: 26px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #94a3b8;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nick-edit-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 9px 11px;
+            border-radius: 14px;
+            background: rgba(18, 24, 38, 0.88);
+            border: 1px solid rgba(250, 204, 21, 0.25);
+        }
+
+        .btn-star {
+            background: linear-gradient(135deg, #fef08a 0%, #facc15 45%, #38bdf8 100%);
+            color: #0f172a;
+            box-shadow: 0 4px 16px rgba(250, 204, 21, 0.32);
+        }
+
+        .star-topup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .topup-card {
+            padding: 10px 9px;
+            border-radius: 14px;
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid rgba(250, 204, 21, 0.24);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            position: relative;
+        }
+
+        .topup-card.featured {
+            border-color: rgba(250, 204, 21, 0.72);
+            background: linear-gradient(160deg, rgba(250, 204, 21, 0.16) 0%, rgba(56, 189, 248, 0.12) 100%);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.16);
+        }
+
+        .topup-tag {
+            position: absolute;
+            top: -7px;
+            right: 8px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #facc15, #f97316);
+            color: #1c1002;
+        }
+
+        .vip-badge {
+            font-size: 9px;
+            font-weight: 900;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fde047, #f59e0b);
+            color: #1c1002;
+        }
+
+        .whale-badge {
+            font-size: 9px;
+            font-weight: 900;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #2563eb);
+            color: #ffffff;
+        }
+
+        /* =====================================================================
+           7. ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ И МОДАЛЬНЫЕ ОКНА
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-130%);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(247, 147, 26, 0.6);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            pointer-events: none;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 90vw;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 12, 0.84);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 150;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: linear-gradient(180deg, #1f160c 0%, #0d1322 100%);
+            border: 1px solid rgba(247, 147, 26, 0.5);
+            border-radius: 22px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="toast">
+        <span id="toast-icon">₿</span>
+        <span id="toast-text">Готово</span>
+    </div>
+
+    <!-- Стартовое модальное окно ввода никнейма при первом запуске -->
+    <div id="welcome-modal" class="modal-backdrop" style="z-index: 260; background: rgba(3, 6, 12, 0.94);">
+        <div class="modal-card" style="max-width: 375px; border-color: rgba(247, 147, 26, 0.7);">
+            <div style="width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%; background: radial-gradient(circle at 32% 25%, #fde047 0%, #f7931a 60%, #9a3412 100%); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; color: #451a03; box-shadow: 0 0 28px rgba(247, 147, 26, 0.65); border: 2px solid #fef08a;">
+                ₿
+            </div>
+            <div style="font-size: 11px; font-weight: 900; color: #f7931a; letter-spacing: 1px; text-transform: uppercase;">TELEGRAM MINI APP</div>
+            <div style="font-size: 20px; font-weight: 900; color: #fff; margin-top: 2px;">Добро пожаловать в BITCOIN TAP</div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-top: 6px; line-height: 1.4;">
+                Придумай свой крипто-никнейм для таблицы лидеров и получи стартовый бонус <b style="color: #fde047;">25 ⭐ Telegram Stars</b>!
+            </div>
+
+            <div style="margin-top: 14px; text-align: left;">
+                <div style="font-size: 10.5px; font-weight: 800; color: #94a3b8; margin-bottom: 5px;">НИКНЕЙМ МАЙНЕРА (3–16 СИМВОЛОВ)</div>
+                <div style="display: flex; gap: 6px;">
+                    <input id="welcome-nick-input" class="cipher-input" style="text-transform: none; color: #ffffff; font-size: 13px; padding: 10px 11px;" type="text" maxlength="16" placeholder="Например: Satoshi_Pro">
+                    <button id="welcome-random-btn" class="btn btn-cyan" style="padding: 0 12px; font-size: 16px; flex-shrink: 0;" title="Случайный ник">🎲</button>
+                </div>
+                <div id="welcome-nick-error" style="font-size: 11px; color: #f87171; font-weight: 700; margin-top: 5px; min-height: 15px;"></div>
+            </div>
+
+            <div style="background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 8px 10px; margin: 8px 0 14px; font-size: 11.5px; font-weight: 800; color: #fde047;">
+                🎁 Стартовый подарок: +25 ⭐ Telegram Stars
+            </div>
+
+            <button id="welcome-start-btn" class="btn btn-btc" style="width: 100%; padding: 13px; font-size: 14px;">
+                Начать майнинг ₿
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно смены никнейма за 30 ⭐ Telegram Stars -->
+    <div id="rename-modal" class="modal-backdrop" style="z-index: 220;">
+        <div class="modal-card" style="border-color: rgba(250, 204, 21, 0.65);">
+            <div style="font-size: 38px; margin-bottom: 6px;">✏️⭐</div>
+            <div style="font-size: 17px; font-weight: 900; color: #fff;">Смена крипто-никнейма</div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-top: 5px;">
+                Стоимость смены имени в рейтинге: <b style="color: #fde047;">30 ⭐ Telegram Stars</b>
+            </div>
+            <div style="margin: 12px 0 6px; text-align: left;">
+                <input id="rename-nick-input" class="cipher-input" style="width: 100%; text-transform: none; color: #fff; font-size: 13px; padding: 10px 11px;" type="text" maxlength="16" placeholder="Новый никнейм (3–16 символов)">
+                <div id="rename-nick-error" style="font-size: 11px; color: #f87171; font-weight: 700; margin-top: 5px; min-height: 15px;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-top: 8px;">
+                <button id="cancel-rename-btn" class="btn btn-disabled" style="padding: 11px; color: #fff;">Отмена</button>
+                <button id="confirm-rename-btn" class="btn btn-star" style="padding: 11px; font-size: 12px;">Сменить за 30 ⭐</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно симуляции оплаты Telegram Stars -->
+    <div id="star-pay-modal" class="modal-backdrop" style="z-index: 230;">
+        <div class="modal-card" style="border-color: rgba(56, 189, 248, 0.7); background: linear-gradient(180deg, #0f1c2e 0%, #090e1a 100%);">
+            <div style="font-size: 42px; margin-bottom: 6px;">⭐💎</div>
+            <div style="font-size: 11px; font-weight: 900; color: #38bdf8; letter-spacing: 0.8px;">TELEGRAM STARS PAYMENT</div>
+            <div id="star-pay-title" style="font-size: 18px; font-weight: 900; color: #fff; margin-top: 4px;">Пополнение 100 ⭐</div>
+            <div id="star-pay-desc" style="font-size: 12px; color: #cbd5e1; margin-top: 6px;">
+                Мгновенное зачисление Telegram Stars на ваш игровой баланс в BITCOIN TAP.
+            </div>
+            <div id="star-pay-amount-box" style="font-size: 26px; font-weight: 900; color: #fde047; margin: 14px 0; padding: 10px; border-radius: 14px; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.35);">
+                +100 ⭐
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;">
+                <button id="cancel-star-pay-btn" class="btn btn-disabled" style="padding: 11px; color: #fff;">Отмена</button>
+                <button id="confirm-star-pay-btn" class="btn btn-star" style="padding: 11px; font-size: 12.5px;">Оплатить ⭐</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно офлайн-добычи -->
+    <div id="offline-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="font-size: 46px; margin-bottom: 8px;">⛏️💎</div>
+            <div style="font-size: 18px; font-weight: 900; color: #fff;">Добыто офлайн!</div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-top: 6px;">Ваша ферма продолжала майнить биткоины, пока вас не было:</div>
+            <div id="offline-earned-amount" style="font-size: 28px; font-weight: 900; color: #fbbf24; margin: 14px 0;">+0 SAT</div>
+            <button id="close-offline-btn" class="btn btn-btc" style="width: 100%; padding: 12px; font-size: 14px;">
+                Забрать биткоины ₿
+            </button>
+        </div>
+    </div>
+
+    <!-- Кастомное модальное окно сброса прогресса -->
+    <div id="reset-modal" class="modal-backdrop">
+        <div class="modal-card" style="border-color: rgba(244, 63, 94, 0.55);">
+            <div style="font-size: 40px; margin-bottom: 8px;">⚠️</div>
+            <div style="font-size: 17px; font-weight: 900; color: #fff;">Сбросить весь прогресс?</div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-top: 6px; margin-bottom: 16px;">
+                Баланс сатоши, уровни фермы, достижения и бусты будут обнулены. Это действие нельзя отменить.
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button id="cancel-reset-btn" class="btn btn-disabled" style="padding: 11px; color: #fff;">Отмена</button>
+                <button id="confirm-reset-btn" class="btn" style="padding: 11px; background: #e11d48; color: #fff;">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ШАПКА -->
+    <header class="header">
+        <div class="top-row">
+            <div class="profile-badge">
+                <div class="avatar-box">
+                    <div class="avatar-inner">₿</div>
+                </div>
+                <div style="min-width: 0;">
+                    <div style="font-size: 9.5px; color: #f7931a; font-weight: 800; letter-spacing: 0.4px;">BITCOIN TAP</div>
+                    <div id="ui-header-nick" style="font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Miner</div>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button id="header-stars-btn" class="stars-pill" title="Магазин Telegram Stars">
+                    <span>⭐</span>
+                    <span id="ui-stars-balance">25</span>
+                    <span class="stars-plus">+</span>
+                </button>
+                <button id="sound-btn" class="icon-pill" title="Звук">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="open-reset-btn" class="icon-pill" title="Сбросить прогресс">
+                    <span>🔄</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3 инфо-блока: Прибыль за тап, До следующей лиги, Прибыль в час -->
+        <div class="stats-grid">
+            <div class="glass stat-box">
+                <div class="stat-label" style="color: #fbbf24;">Прибыль за тап</div>
+                <div class="stat-val"><span style="color:#f7931a;">₿</span><span id="ui-tap-power">+1</span></div>
+            </div>
+            <div class="glass stat-box">
+                <div class="stat-label" style="color: #38bdf8;">До след. лиги</div>
+                <div class="stat-val" style="color: #7dd3fc;" id="ui-to-next-league">10 000 ₿</div>
+            </div>
+            <div class="glass stat-box" style="border-color: rgba(247, 147, 26, 0.32);">
+                <div class="stat-label" style="color: #f7931a; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                    <span class="pulse-dot"></span> Прибыль в час
+                </div>
+                <div class="stat-val" style="color: #34d399;"><span style="color:#f7931a;">₿</span><span id="ui-pph">+0</span></div>
+            </div>
+        </div>
+
+        <!-- Прогресс крипто-лиги (7 лиг до 2.5B ₿) -->
+        <div>
+            <div class="rank-row">
+                <span id="ui-rank-title">💻 Новичок с CPU (1/7)</span>
+                <span id="ui-rank-progress" style="color: #94a3b8;">0 / 10 000</span>
+            </div>
+            <div class="progress-track">
+                <div id="ui-rank-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНАЯ ОБЛАСТЬ ВКЛАДОК -->
+    <main class="main-area">
+
+        <!-- 1. ВКЛАДКА «МАЙНИНГ» -->
+        <section id="view-tap" class="tab-view tap-screen active">
+            <div class="balance-wrap">
+                <div class="balance-main">
+                    <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="30" fill="url(#btcMiniGrad)" stroke="#FEF08A" stroke-width="2.5"/>
+                        <circle cx="32" cy="32" r="24" stroke="#92400E" stroke-width="1.5" stroke-dasharray="3 2"/>
+                        <text x="32" y="42" text-anchor="middle" fill="#451A03" font-weight="900" font-size="28" font-family="Arial, sans-serif">₿</text>
+                        <defs>
+                            <linearGradient id="btcMiniGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FDE047"/>
+                                <stop offset="0.55" stop-color="#F7931A"/>
+                                <stop offset="1" stop-color="#B45309"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span id="ui-balance" class="balance-num">0</span>
+                </div>
+                <div class="balance-unit">SATOSHI (BTC)</div>
+                <div id="turbo-badge" class="turbo-banner">🔥 ТУРБО-РАЗГОН x3 (<span id="turbo-sec">20</span>с)</div>
+            </div>
+
+            <!-- Главная золотая SVG-монета BITCOIN -->
+            <div class="coin-stage">
+                <div class="coin-halo"></div>
+                <div id="btc-tap-btn" class="btc-coin-outer">
+                    <div class="btc-coin-inner">
+                        <svg width="92%" height="92%" viewBox="0 0 260 260" fill="none" style="pointer-events: none;">
+                            <defs>
+                                <radialGradient id="coinCoreGrad" cx="35%" cy="28%" r="70%">
+                                    <stop offset="0%" stop-color="#FEF08A"/>
+                                    <stop offset="45%" stop-color="#F7931A"/>
+                                    <stop offset="85%" stop-color="#C2410C"/>
+                                    <stop offset="100%" stop-color="#7C2D12"/>
+                                </radialGradient>
+                                <linearGradient id="rimMetalGrad" x1="0" y1="0" x2="260" y2="260" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FFFBEB"/>
+                                    <stop offset="50%" stop-color="#F59E0B"/>
+                                    <stop offset="100%" stop-color="#78350F"/>
+                                </linearGradient>
+                                <linearGradient id="symbolGrad" x1="80" y1="60" x2="180" y2="200" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FFFBEB"/>
+                                    <stop offset="55%" stop-color="#FDE047"/>
+                                    <stop offset="100%" stop-color="#F59E0B"/>
+                                </linearGradient>
+                                <filter id="embossShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#451A03" flood-opacity="0.7"/>
+                                </filter>
+                            </defs>
+
+                            <circle cx="130" cy="130" r="122" fill="url(#coinCoreGrad)" stroke="url(#rimMetalGrad)" stroke-width="5"/>
+                            <circle cx="130" cy="130" r="113" stroke="#FEF08A" stroke-width="2" stroke-dasharray="4 4" opacity="0.85"/>
+                            <circle cx="130" cy="130" r="104" stroke="#78350F" stroke-width="2.5" opacity="0.75"/>
+
+                            <!-- Гравировка дорожек блокчейна -->
+                            <g stroke="#FEF08A" stroke-width="1.8" opacity="0.34" stroke-linecap="round">
+                                <path d="M52 95 H74 L84 85"/>
+                                <circle cx="50" cy="95" r="3" fill="#FEF08A"/>
+                                <path d="M46 130 H68"/>
+                                <circle cx="44" cy="130" r="3" fill="#FEF08A"/>
+                                <path d="M52 165 H74 L84 175"/>
+                                <circle cx="50" cy="165" r="3" fill="#FEF08A"/>
+
+                                <path d="M208 95 H186 L176 85"/>
+                                <circle cx="210" cy="95" r="3" fill="#FEF08A"/>
+                                <path d="M214 130 H192"/>
+                                <circle cx="216" cy="130" r="3" fill="#FEF08A"/>
+                                <path d="M208 165 H186 L176 175"/>
+                                <circle cx="210" cy="165" r="3" fill="#FEF08A"/>
+
+                                <path d="M130 34 V52"/>
+                                <circle cx="130" cy="32" r="3" fill="#FEF08A"/>
+                                <path d="M130 226 V208"/>
+                                <circle cx="130" cy="228" r="3" fill="#FEF08A"/>
+                            </g>
+
+                            <circle cx="130" cy="130" r="88" fill="#9A3412" opacity="0.35"/>
+                            <circle cx="130" cy="130" r="86" stroke="#FDE047" stroke-width="1.5" opacity="0.55"/>
+
+                            <!-- Объёмный символ BITCOIN (₿) -->
+                            <g transform="rotate(11 130 130)" filter="url(#embossShadow)">
+                                <rect x="111" y="54" width="12" height="22" rx="3" fill="url(#symbolGrad)"/>
+                                <rect x="133" y="54" width="12" height="22" rx="3" fill="url(#symbolGrad)"/>
+                                <rect x="111" y="184" width="12" height="22" rx="3" fill="url(#symbolGrad)"/>
+                                <rect x="133" y="184" width="12" height="22" rx="3" fill="url(#symbolGrad)"/>
+
+                                <path d="M92 73 H142 C164 73 177 84 177 101 C177 114 169 123 157 127 C172 131 182 142 182 157 C182 177 166 188 141 188 H92 V168 H102 V93 H92 V73 Z M122 93 V119 H139 C149 119 155 114 155 106 C155 98 149 93 139 93 H122 Z M122 137 V168 H141 C153 168 160 162 160 152.5 C160 143 153 137 141 137 H122 Z"
+                                      fill="url(#symbolGrad)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+                            </g>
+
+                            <circle cx="80" cy="54" r="2.5" fill="#FFFBEB" opacity="0.8"/>
+                            <circle cx="180" cy="54" r="2.5" fill="#FFFBEB" opacity="0.8"/>
+                            <circle cx="80" cy="206" r="2.5" fill="#FFFBEB" opacity="0.8"/>
+                            <circle cx="180" cy="206" r="2.5" fill="#FFFBEB" opacity="0.8"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шкала энергии и кнопка быстрого буста -->
+            <div class="energy-footer">
+                <div class="energy-top-row">
+                    <div class="energy-info">
+                        <span style="font-size: 16px;">⚡</span>
+                        <span id="ui-energy-text">500 / 500</span>
+                        <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">(+<span id="ui-regen-rate">1</span>/с)</span>
+                    </div>
+                    <button id="quick-boost-btn" class="btn btn-btc" style="padding: 6px 13px; font-size: 12px;">
+                        🚀 Буст
+                    </button>
+                </div>
+                <div class="energy-bar-track">
+                    <div id="ui-energy-bar" class="energy-bar-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ВКЛАДКА «УСИЛЕНИЯ» -->
+        <section id="view-boosts" class="tab-view">
+            <div class="section-head">
+                <div>
+                    <div class="section-title">Усиления и Разгон</div>
+                    <div class="section-sub">Ежедневные бусты (3/3) и постоянные апгрейды</div>
+                </div>
+                <div class="glass balance-chip">
+                    <span style="color:#f7931a;">₿</span><span id="ui-balance-boosts">0</span>
+                </div>
+            </div>
+
+            <div class="sub-label">Бесплатные ежедневные бусты</div>
+            <div class="cards-stack" style="padding-bottom: 6px;">
+                <div class="glass item-card" style="border-color: rgba(247, 147, 26, 0.38);">
+                    <div class="item-row">
+                        <div class="item-left">
+                            <div class="item-icon" style="background: rgba(247, 147, 26, 0.16); border-color: rgba(247, 147, 26, 0.45);">⚡</div>
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <span class="item-name">Полная энергия</span>
+                                    <span id="ui-free-energy-badge" class="lvl-badge">3 / 3</span>
+                                </div>
+                                <div class="item-desc">Мгновенно заряжает батарею на 100%</div>
+                            </div>
+                        </div>
+                        <button id="btn-free-energy" class="btn btn-btc" style="padding: 9px 12px; font-size: 11px;">
+                            Зарядить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass item-card" style="border-color: rgba(56, 189, 248, 0.38);">
+                    <div class="item-row">
+                        <div class="item-left">
+                            <div class="item-icon" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45);">🚀</div>
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <span class="item-name">Турбо-разгон x3</span>
+                                    <span id="ui-free-turbo-badge" class="lvl-badge" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4);">3 / 3</span>
+                                </div>
+                                <div class="item-desc">Утраивает добычу BTC за клик на 20 сек</div>
+                            </div>
+                        </div>
+                        <button id="btn-free-turbo" class="btn btn-cyan" style="padding: 9px 12px; font-size: 11px;">
+                            Разгон!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-label">Постоянные улучшения</div>
+            <div id="boosters-container" class="cards-stack"></div>
+        </section>
+
+        <!-- 3. ВКЛАДКА «ФЕРМА» -->
+        <section id="view-mining" class="tab-view" style="overflow: hidden;">
+            <div class="section-head">
+                <div>
+                    <div class="section-title">Крипто-Ферма</div>
+                    <div class="section-sub">Карточки приносят сатоши каждый час</div>
+                </div>
+                <div class="glass balance-chip">
+                    <span style="color:#f7931a;">₿</span><span id="ui-balance-mining">0</span>
+                </div>
+            </div>
+
+            <div class="cat-tabs">
+                <button class="cat-btn active" data-cat="hardware">🖥️ Железо</button>
+                <button class="cat-btn" data-cat="business">💼 Бизнес</button>
+                <button class="cat-btn" data-cat="network">🌐 Пул и Сеть</button>
+                <button class="cat-btn" data-cat="special">🚀 Спецпроекты</button>
+            </div>
+
+            <div id="mining-container" class="cards-stack" style="overflow-y: auto; flex: 1;"></div>
+        </section>
+
+        <!-- 4. ВКЛАДКА «ЗАДАНИЯ» -->
+        <section id="view-quests" class="tab-view" style="overflow: hidden;">
+            <div class="section-head">
+                <div>
+                    <div class="section-title">Задания и Награды</div>
+                    <div class="section-sub">Выполняй миссии и забирай бонусы ₿</div>
+                </div>
+                <div class="glass balance-chip">
+                    <span style="color:#f7931a;">₿</span><span id="ui-balance-quests">0</span>
+                </div>
+            </div>
+
+            <div class="cat-tabs" style="grid-template-columns: repeat(3, 1fr);">
+                <button class="qcat-btn cat-btn active" data-qcat="daily">📅 Ежедневные</button>
+                <button class="qcat-btn cat-btn" data-qcat="special">🎁 Активности</button>
+                <button class="qcat-btn cat-btn" data-qcat="achievements">🏆 Достижения</button>
+            </div>
+
+            <div id="quests-scroll-area" style="overflow-y: auto; flex: 1; padding-bottom: 16px;">
+                <div id="qpanel-daily">
+                    <div class="glass item-card" style="margin-bottom: 12px; border-color: rgba(247, 147, 26, 0.48); background: linear-gradient(135deg, rgba(247, 147, 26, 0.18), rgba(234, 88, 12, 0.12));">
+                        <div class="item-row">
+                            <div class="item-left">
+                                <div class="item-icon" style="background: rgba(247, 147, 26, 0.24);">🎁</div>
+                                <div class="item-info">
+                                    <div class="item-title-row">
+                                        <span class="item-name">Ежедневный вход</span>
+                                        <span id="ui-daily-streak" class="lvl-badge">День 1 / 7</span>
+                                    </div>
+                                    <div id="ui-daily-reward-text" class="item-gain" style="color: #fbbf24;">Награда: +1 500 ₿</div>
+                                </div>
+                            </div>
+                            <button id="btn-claim-daily" class="btn btn-btc" style="padding: 9px 13px; font-size: 11px;">
+                                Забрать
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px;">
+                        <span class="sub-label" style="margin: 0;">Ежедневные миссии</span>
+                        <span id="ui-daily-missions-timer" style="font-size: 10.5px; font-weight: 800; color: #38bdf8;">Сброс через 23:59:59</span>
+                    </div>
+                    <div id="daily-missions-container" class="cards-stack" style="padding-bottom: 6px;"></div>
+                </div>
+
+                <div id="qpanel-special" style="display: none;">
+                    <div id="special-tasks-container" class="cards-stack" style="padding-bottom: 6px;"></div>
+                </div>
+
+                <div id="qpanel-achievements" style="display: none;">
+                    <div id="quests-container" class="cards-stack" style="padding-bottom: 6px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ВКЛАДКА «ТОП» -->
+        <section id="view-top" class="tab-view" style="overflow: hidden;">
+            <div class="section-head" style="margin-bottom: 8px;">
+                <div>
+                    <div class="section-title">Топ Майнеров</div>
+                    <div id="ui-my-rank-summary" class="section-sub" style="color: #fbbf24; font-weight: 700;">Твоё место: #26 из 26</div>
+                </div>
+                <div class="glass balance-chip">
+                    <span>🏆</span><span id="ui-top-gap-chip">До #25: 5 000 ₿</span>
+                </div>
+            </div>
+
+            <div class="nick-edit-bar">
+                <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 9.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Твой крипто-ник</div>
+                    <div id="ui-top-current-nick" style="font-size: 13px; font-weight: 900; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Miner</div>
+                </div>
+                <button id="open-rename-modal-btn" class="btn btn-star" style="padding: 8px 11px; font-size: 11px; flex-shrink: 0;">
+                    Сменить ник — 30 ⭐
+                </button>
+            </div>
+
+            <div class="cat-tabs" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 8px;">
+                <button class="top-sort-btn cat-btn active" data-sort="balance">💰 По балансу ₿</button>
+                <button class="top-sort-btn cat-btn" data-sort="pph">⚡ По прибыли/час</button>
+            </div>
+
+            <div id="leaderboard-scroll" style="overflow-y: auto; flex: 1; padding-bottom: 16px;">
+                <div id="podium-container" class="podium-grid"></div>
+                <div id="leaderboard-list" class="cards-stack" style="padding-bottom: 6px;"></div>
+            </div>
+        </section>
+
+        <!-- 6. ВКЛАДКА «МАГАЗИН ⭐» -->
+        <section id="view-shop" class="tab-view" style="overflow: hidden;">
+            <div class="section-head" style="margin-bottom: 8px;">
+                <div>
+                    <div class="section-title">Магазин Telegram Stars</div>
+                    <div class="section-sub">Пополнение ⭐ и элитные крипто-наборы</div>
+                </div>
+                <div class="glass balance-chip" style="border-color: rgba(250, 204, 21, 0.5); color: #fde047;">
+                    <span>⭐</span><span id="ui-stars-shop">25</span>
+                </div>
+            </div>
+
+            <div style="overflow-y: auto; flex: 1; padding-bottom: 16px;">
+                <div class="sub-label" style="color: #fde047;">Пополнить баланс ⭐ Telegram Stars</div>
+                <div id="stars-topup-container" class="star-topup-grid"></div>
+
+                <div class="sub-label" style="color: #38bdf8;">Сбалансированные донат-наборы за ⭐</div>
+                <div id="star-packs-container" class="cards-stack" style="padding-bottom: 6px;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ (6 ВКЛАДОК) -->
+    <nav class="bottom-nav">
+        <div class="nav-grid">
+            <button class="nav-item active" data-tab="tap">
+                <span class="nav-icon">₿</span>
+                <span class="nav-text">Майнинг</span>
+            </button>
+            <button class="nav-item" data-tab="boosts">
+                <span class="nav-icon">⚡</span>
+                <span class="nav-text">Усиления</span>
+                <span id="dot-boosts" class="nav-dot"></span>
+            </button>
+            <button class="nav-item" data-tab="mining">
+                <span class="nav-icon">⛏️</span>
+                <span class="nav-text">Ферма</span>
+                <span id="dot-mining" class="nav-dot"></span>
+            </button>
+            <button class="nav-item" data-tab="quests">
+                <span class="nav-icon">🎯</span>
+                <span class="nav-text">Задания</span>
+                <span id="dot-quests" class="nav-dot" style="background: #34d399;"></span>
+            </button>
+            <button class="nav-item" data-tab="top">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-text">Топ</span>
+            </button>
+            <button class="nav-item" data-tab="shop">
+                <span class="nav-icon">⭐</span>
+                <span class="nav-text">Магазин</span>
+            </button>
+        </div>
+    </nav>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    /* =========================================================================
+       1. КОНСТАНТЫ И ХАРДКОРНЫЙ БАЛАНС (КЛЮЧ СОХРАНЕНИЯ btc_tap_v4)
+       ========================================================================= */
+    var STORAGE_KEY = 'btc_tap_v4';
+    var RENAME_STAR_COST = 30;
+
+    var RANDOM_NICKS = [
+        'Satoshi_Runner', 'CryptoWolf_BTC', 'BlockHunter_99', 'AsicLord_X',
+        'HashMaster_Pro', 'WhaleSatoshi', 'NeonMiner_21M', 'BitForge_VIP',
+        'QuantumHash', 'GoldSatoshi_RU', 'CyberBlock_01', 'MoonMiner_BTC'
+    ];
+
+    var STAR_TOPUP_PACKAGES = [
+        { id: 'topup_30', stars: 30, label: 'Стартовый', icon: '⭐', tag: 'Смена ника' },
+        { id: 'topup_50', stars: 50, label: 'Базовый', icon: '⭐', tag: '' },
+        { id: 'topup_100', stars: 100, label: 'Популярный', icon: '🌟', tag: 'Популярный', featured: true },
+        { id: 'topup_150', stars: 150, label: 'Оптимальный', icon: '🌟', tag: '' },
+        { id: 'topup_300', stars: 300, label: 'Профи', icon: '💫', tag: '' },
+        { id: 'topup_500', stars: 500, label: 'Хит', icon: '🔥', tag: 'Хит продаж', featured: true },
+        { id: 'topup_750', stars: 750, label: 'Кит', icon: '🐳', tag: '' },
+        { id: 'topup_1500', stars: 1500, label: 'Магнат', icon: '👑', tag: 'Максимум', featured: true }
+    ];
+
+    var STAR_SHOP_PACKS = [
+        {
+            id: 'pack_50',
+            cost: 50,
+            name: 'Стартовый буст-пак',
+            icon: '⚡',
+            maxPurchases: 0,
+            desc: '+15 000 ₿ на баланс + 3 заряда Полной энергии + 1 Турбо-разгон x3'
+        },
+        {
+            id: 'pack_100',
+            cost: 100,
+            name: 'Энергоблок Pro',
+            icon: '🔋',
+            maxPurchases: 3,
+            desc: 'Навсегда +500 к макс. энергии и +1/сек к регенерации (до 3 покупок)'
+        },
+        {
+            id: 'pack_150',
+            cost: 150,
+            name: 'Мешок Сатоши',
+            icon: '💰',
+            maxPurchases: 0,
+            desc: '+120 000 ₿ (или +2.5ч дохода фермы, что больше) + 2 ур. Мощности клика'
+        },
+        {
+            id: 'pack_300',
+            cost: 300,
+            name: 'Золотой ASIC-ускоритель',
+            icon: '🚀',
+            maxPurchases: 3,
+            desc: 'Постоянно +15% ко всей прибыли фермы/час (до +45%) + 500 000 ₿'
+        },
+        {
+            id: 'pack_500',
+            cost: 500,
+            name: 'VIP Крипто-пасс (Навсегда)',
+            icon: '👑',
+            maxPurchases: 1,
+            desc: '+25% к доходу за тап, офлайн-майнинг до 6ч, VIP-корона в Топе + 2 000 000 ₿'
+        },
+        {
+            id: 'pack_750',
+            cost: 750,
+            name: 'Квантовый Мега-пак Китов',
+            icon: '🐳',
+            maxPurchases: 1,
+            desc: '+10 000 000 ₿ (или +8ч дохода фермы) + 3 ур. Асик-бота + 5% крита x5 + бейдж WHALE'
+        }
+    ];
+
+    var BOOSTERS = [
+        { id: 'multitap', name: 'Мощность клика', desc: '+1 SAT к добыче за каждый тап', icon: '👆', baseCost: 500, mult: 2.4, maxLvl: 50 },
+        { id: 'energyLimit', name: 'Объём батареи', desc: '+250 к максимальной энергии майнера', icon: '🔋', baseCost: 600, mult: 2.3, maxLvl: 40 },
+        { id: 'energyRegen', name: 'Охлаждение', desc: '+1 ед./сек к восстановлению энергии', icon: '❄️', baseCost: 1000, mult: 2.5, maxLvl: 25 },
+        { id: 'critChance', name: 'Шанс крит-блока x5', desc: '+1% шанса найти блок x5 при тапе', icon: '💎', baseCost: 2500, mult: 2.6, maxLvl: 15 },
+        { id: 'autoClicker', name: 'Авто-майнер Асик-бот', desc: '+50% от силы тапа каждые 2 сек без расхода энергии', icon: '🤖', baseCost: 10000, mult: 2.8, maxLvl: 10 }
+    ];
+
+    var MINING_CARDS = [
+        // Железо (5 карточек)
+        { id: 'hw_gtx', cat: 'hardware', name: 'Старая видеокарта GTX', desc: 'Первая карта для майнинга в системнике', icon: '🎮', baseCost: 800, basePph: 140 },
+        { id: 'hw_rig6', cat: 'hardware', name: 'Риг на 6 видеокарт', desc: 'Алюминиевый каркас и шум кулеров 24/7', icon: '🎛️', baseCost: 3500, basePph: 520 },
+        { id: 'hw_s21', cat: 'hardware', name: 'Асик-стойка S21', desc: 'Флагманский SHA-256 майнер с высоким хешрейтом', icon: '📦', baseCost: 18000, basePph: 2200 },
+        { id: 'hw_immersion', cat: 'hardware', name: 'Иммерсионное охлаждение', desc: 'Ванны с диэлектрической жидкостью для чипов', icon: '🧊', baseCost: 95000, basePph: 9800 },
+        { id: 'hw_quantum', cat: 'hardware', name: 'Квантовый майнер', desc: 'Экспериментальный чип взлома хешей SHA-256', icon: '⚛️', baseCost: 1400000, basePph: 115000, req: { id: 'hw_s21', lvl: 5 } },
+
+        // Бизнес (4 карточки)
+        { id: 'biz_p2p', cat: 'business', name: 'P2P-обменник в центре', desc: 'Выгодный обмен крипты без выходных', icon: '💱', baseCost: 2200, basePph: 340 },
+        { id: 'biz_atm', cat: 'business', name: 'Сеть криптоматов BTC', desc: 'Терминалы покупки биткоина в ТЦ', icon: '🏧', baseCost: 12000, basePph: 1550 },
+        { id: 'biz_dex', cat: 'business', name: 'Крипто-банк SatoshiX', desc: 'Депозиты и комиссии с миллионов ордеров', icon: '🏦', baseCost: 75000, basePph: 8100 },
+        { id: 'biz_etf', cat: 'business', name: 'Спотовый Bitcoin ETF', desc: 'Институциональные миллиарды в твоём фонде', icon: '📈', baseCost: 650000, basePph: 56000, req: { id: 'biz_dex', lvl: 4 } },
+
+        // Пул и Сеть (4 карточки)
+        { id: 'net_node', cat: 'network', name: 'Полная нода Bitcoin', desc: 'Валидация транзакций в блокчейне', icon: '🔗', baseCost: 1600, basePph: 260 },
+        { id: 'net_lightning', cat: 'network', name: 'Узел Lightning Network', desc: 'Мгновенные микроплатежи за комиссию', icon: '⚡', baseCost: 9500, basePph: 1250 },
+        { id: 'net_pool', cat: 'network', name: 'Собственный майнинг-пул', desc: 'Тысячи майнеров делятся наградой за блоки', icon: '🌐', baseCost: 58000, basePph: 6400 },
+        { id: 'net_siberia', cat: 'network', name: 'Дата-центр в Сибири', desc: 'Дешёвая гидроэнергия и естественный мороз', icon: '🏔️', baseCost: 420000, basePph: 38000, req: { id: 'net_pool', lvl: 4 } },
+
+        // Спецпроекты (4 карточки)
+        { id: 'spc_solar', cat: 'special', name: 'Солнечная электростанция', desc: 'Бесплатная зелёная энергия для ферм', icon: '☀️', baseCost: 140000, basePph: 14000 },
+        { id: 'spc_geo', cat: 'special', name: 'Геотермальная станция', desc: 'Майнинг биткоинов на энергии вулкана', icon: '🌋', baseCost: 920000, basePph: 78000 },
+        { id: 'spc_sat', cat: 'special', name: 'Спутник Blockstream', desc: 'Трансляция блокчейна на всю планету', icon: '🛰️', baseCost: 4800000, basePph: 340000 },
+        { id: 'spc_citadel', cat: 'special', name: 'Биткоин-цитадель', desc: 'Автономный крипто-полис с мегаваттными реакторами', icon: '🏰', baseCost: 15000000, basePph: 980000, req: { id: 'biz_dex', lvl: 5 } }
+    ];
+
+    var DAILY_REWARDS = [1500, 3000, 6000, 12000, 22000, 40000, 80000];
+
+    var DAILY_MISSIONS = [
+        { id: 'dm_taps_250', title: 'Утренняя разминка', desc: 'Сделай 250 тапов за день', icon: '👆', reward: 1000, target: 250, getVal: function (s) { return s.dailyStats.taps; } },
+        { id: 'dm_earn_5k', title: 'Дневная норма блока', desc: 'Заработай 5 000 ₿ за день', icon: '💰', reward: 1500, target: 5000, getVal: function (s) { return Math.floor(s.dailyStats.earned); } },
+        { id: 'dm_cards_3', title: 'Апгрейд стойки', desc: 'Купи или улучши 3 карточки фермы за день', icon: '🖥️', reward: 2500, target: 3, getVal: function (s) { return s.dailyStats.cardsBought; } },
+        { id: 'dm_turbo_1', title: 'Форсаж хешрейта', desc: 'Активируй «Турбо-разгон x3» 1 раз за день', icon: '🚀', reward: 1200, target: 1, getVal: function (s) { return s.dailyStats.turboUsed; } },
+        { id: 'dm_energy_1', title: 'Свежая батарея', desc: 'Используй «Полную энергию» 1 раз за день', icon: '⚡', reward: 1200, target: 1, getVal: function (s) { return s.dailyStats.energyUsed; } }
+    ];
+
+    var SPECIAL_TASKS = [
+        { id: 'sp_tg_chan', type: 'social', title: 'Канал Bitcoin Tap в Telegram', desc: 'Подпишись на новости листинга и халвинга', icon: '📢', reward: 5000, actionText: 'Подписаться' },
+        { id: 'sp_tg_chat', type: 'social', title: 'Чат крипто-майнеров', desc: 'Вступи в официальное сообщество майнеров', icon: '💬', reward: 5000, actionText: 'Вступить' },
+        { id: 'sp_wallet', type: 'wallet', title: 'Подключить Crypto-кошелёк', desc: 'Привяжи TON / BTC кошелёк для будущего AirDrop', icon: '👛', reward: 12000, actionText: 'Подключить' },
+        { id: 'sp_invite', type: 'invite', title: 'Пригласить 3 друзей в пул', desc: 'Скопируй реферальную ссылку и получи бонус пула', icon: '🤝', reward: 18000, target: 3 },
+        { id: 'sp_guide', type: 'guide', title: 'Обучающий гайд по халвингу', desc: 'Изучи механику халвинга Bitcoin (3 сек)', icon: '📘', reward: 7000, actionText: 'Читать' },
+        { id: 'sp_cipher', type: 'cipher', title: 'Секретный шифр дня', desc: 'Введи кодовое слово дня (Подсказка: SATOSHI или HALVING)', icon: '🔐', reward: 35000 }
+    ];
+
+    var QUESTS = [
+        { id: 'q_taps_100', title: 'Первые хеши', desc: 'Сделай 100 тапов по монете Bitcoin', icon: '👆', reward: 400, target: 100, getVal: function (s) { return s.totalTaps; } },
+        { id: 'q_taps_1k', title: 'Уверенный майнер', desc: 'Сделай 1 000 тапов по монете Bitcoin', icon: '⚡', reward: 2500, target: 1000, getVal: function (s) { return s.totalTaps; } },
+        { id: 'q_taps_10k', title: 'Турбо-палец трейдера', desc: 'Сделай 10 000 тапов по монете Bitcoin', icon: '🔥', reward: 15000, target: 10000, getVal: function (s) { return s.totalTaps; } },
+        { id: 'q_taps_50k', title: 'Легенда клика', desc: 'Сделай 50 000 тапов по монете Bitcoin', icon: '🦾', reward: 75000, target: 50000, getVal: function (s) { return s.totalTaps; } },
+
+        { id: 'q_earn_1k', title: 'Первая тысяча сатоши', desc: 'Намайни 1 000 ₿ за всё время', icon: '🪙', reward: 250, target: 1000, getVal: function (s) { return Math.floor(s.totalEarned); } },
+        { id: 'q_earn_100k', title: 'Холодный кошелёк', desc: 'Намайни 100 000 ₿ за всё время', icon: '💼', reward: 7500, target: 100000, getVal: function (s) { return Math.floor(s.totalEarned); } },
+        { id: 'q_earn_1m', title: 'Крипто-миллионер', desc: 'Намайни 1 000 000 ₿ за всё время', icon: '💎', reward: 55000, target: 1000000, getVal: function (s) { return Math.floor(s.totalEarned); } },
+        { id: 'q_earn_100m', title: 'Магнат Уолл-стрит', desc: 'Намайни 100 000 000 ₿ за всё время', icon: '🏦', reward: 1800000, target: 100000000, getVal: function (s) { return Math.floor(s.totalEarned); } },
+
+        { id: 'q_pph_1k', title: 'Домашняя стойка', desc: 'Достигни прибыли 1 000 ₿/ч', icon: '🖥️', reward: 1200, target: 1000, getVal: function (s) { return s.profitPerHour; } },
+        { id: 'q_pph_25k', title: 'Промышленный ангар', desc: 'Достигни прибыли 25 000 ₿/ч', icon: '⛏️', reward: 15000, target: 25000, getVal: function (s) { return s.profitPerHour; } },
+        { id: 'q_pph_250k', title: 'Мегаваттный дата-центр', desc: 'Достигни прибыли 250 000 ₿/ч', icon: '🏭', reward: 125000, target: 250000, getVal: function (s) { return s.profitPerHour; } },
+        { id: 'q_cards_10', title: 'Сборщик фермы', desc: 'Купи 10 уровней карточек фермы', icon: '🔧', reward: 3000, target: 10, getVal: function (s) { return getCardLevelsOnly(s); } },
+        { id: 'q_cards_50', title: 'Инженер блокчейна', desc: 'Купи 50 уровней карточек фермы', icon: '⚙️', reward: 32000, target: 50, getVal: function (s) { return getCardLevelsOnly(s); } },
+
+        { id: 'q_crits_10', title: 'Охотник за блоками', desc: 'Поймай 10 крит-блоков x5 при тапе', icon: '🎯', reward: 4500, target: 10, getVal: function (s) { return s.totalCrits; } },
+        { id: 'q_league_6', title: 'Кит блокчейна', desc: 'Достигни 6-й лиги «Биткоин-кит» (250M ₿)', icon: '🐋', reward: 500000, target: 250000000, getVal: function (s) { return Math.floor(s.totalEarned); } },
+        { id: 'q_league_7', title: 'Наследие Сатоши', desc: 'Достигни высшей лиги «Сатоши Накамото» (2.5B ₿)', icon: '👑', reward: 3500000, target: 2500000000, getVal: function (s) { return Math.floor(s.totalEarned); } }
+    ];
+
+    var BASE_RIVALS = [
+        { id: 'r1', nick: 'Satoshi_Ghost', avatar: '👑', balance: 3000000000, pph: 14500000 },
+        { id: 'r2', nick: 'HalFinney_99', avatar: '🐋', balance: 1850000000, pph: 9800000 },
+        { id: 'r3', nick: 'WhaleAlert_BTC', avatar: '🦈', balance: 940000000, pph: 5600000 },
+        { id: 'r4', nick: 'GenesisBlock_0', avatar: '🏛️', balance: 510000000, pph: 3200000 },
+        { id: 'r5', nick: 'CyberAsic_Pro', avatar: '🤖', balance: 280000000, pph: 1950000 },
+        { id: 'r6', nick: 'HashRate_King', avatar: '⚡', balance: 145000000, pph: 1120000 },
+        { id: 'r7', nick: 'SiberiaHydro', avatar: '🏔️', balance: 82000000, pph: 680000 },
+        { id: 'r8', nick: 'BlockReward_X', avatar: '💎', balance: 44000000, pph: 410000 },
+        { id: 'r9', nick: 'ColdWallet_VIP', avatar: '🔐', balance: 23000000, pph: 245000 },
+        { id: 'r10', nick: 'Antminer_S21', avatar: '📦', balance: 12500000, pph: 148000 },
+        { id: 'r11', nick: 'LightningNode', avatar: '🌩️', balance: 6800000, pph: 89000 },
+        { id: 'r12', nick: 'CryptoViking', avatar: '🪓', balance: 3600000, pph: 52000 },
+        { id: 'r13', nick: 'HodlMaster_21M', avatar: '🛡️', balance: 1950000, pph: 31000 },
+        { id: 'r14', nick: 'SHA256_Wizard', avatar: '🧙', balance: 1100000, pph: 18500 },
+        { id: 'r15', nick: 'MoonLambo_BTC', avatar: '🚀', balance: 620000, pph: 11200 },
+        { id: 'r16', nick: 'PoolOperator', avatar: '🌐', balance: 340000, pph: 6800 },
+        { id: 'r17', nick: 'GpuFarm_4090', avatar: '🎮', balance: 185000, pph: 4100 },
+        { id: 'r18', nick: 'BalconyMiner', avatar: '❄️', balance: 98000, pph: 2400 },
+        { id: 'r19', nick: 'P2P_Trader_RU', avatar: '💱', balance: 54000, pph: 1450 },
+        { id: 'r20', nick: 'SatsStacker', avatar: '🪙', balance: 31000, pph: 890 },
+        { id: 'r21', nick: 'NodeRunner_01', avatar: '🔗', balance: 18500, pph: 540 },
+        { id: 'r22', nick: 'HomeRig_Fan', avatar: '🏠', balance: 11200, pph: 320 },
+        { id: 'r23', nick: 'CryptoStudent', avatar: '🎓', balance: 7800, pph: 190 },
+        { id: 'r24', nick: 'FirstSatoshi', avatar: '✨', balance: 6100, pph: 120 },
+        { id: 'r25', nick: 'CpuMiner_2010', avatar: '💻', balance: 5000, pph: 75 }
+    ];
+
+    /* =========================================================================
+       2. СОСТОЯНИЕ ИГРЫ И ГЛУБОКАЯ ВАЛИДАЦИЯ (ЗАЩИТА ОТ NaN И БИТЫХ ПОЛЕЙ)
+       ========================================================================= */
+    function safeNum(val, fallback) {
+        var n = Number(val);
+        return (typeof n === 'number' && Number.isFinite(n)) ? n : fallback;
+    }
+
+    function createDefaultState() {
+        return {
+            playerNick: '',
+            nicknameSet: false,
+            stars: 25,
+            coins: 0,
+            totalEarned: 0,
+            totalTaps: 0,
+            totalCrits: 0,
+            energy: 500,
+            profitPerHour: 0,
+            boosters: {
+                multitap: 0,
+                energyLimit: 0,
+                energyRegen: 0,
+                critChance: 0,
+                autoClicker: 0
+            },
+            donated: {
+                energyProCount: 0,
+                asicBoostCount: 0,
+                vipPass: false,
+                whalePack: false
+            },
+            cards: {},
+            freeEnergyLeft: 3,
+            freeTurboLeft: 3,
+            dailyResetAt: 0,
+            dailyStreak: 1,
+            lastDailyClaimAt: 0,
+            dailyMissionsResetAt: Date.now() + 24 * 3600 * 1000,
+            dailyStats: {
+                taps: 0,
+                earned: 0,
+                cardsBought: 0,
+                turboUsed: 0,
+                energyUsed: 0
+            },
+            claimedDailyMissions: [],
+            specialState: {
+                invitedCount: 0,
+                claimed: [],
+                pendingReady: []
+            },
+            claimedQuests: [],
+            rivalBonusMult: 1,
+            soundEnabled: true,
+            lastSavedAt: Date.now()
+        };
+    }
+
+    function sanitizeState(rawObj) {
+        var def = createDefaultState();
+        if (!rawObj || typeof rawObj !== 'object') return def;
+
+        var rawNick = (typeof rawObj.playerNick === 'string') ? rawObj.playerNick.trim().slice(0, 16) : '';
+        def.nicknameSet = rawObj.nicknameSet === true && rawNick.length >= 3;
+        def.playerNick = def.nicknameSet ? rawNick : '';
+        def.stars = Math.max(0, Math.floor(safeNum(rawObj.stars, 25)));
+
+        def.coins = Math.max(0, safeNum(rawObj.coins, 0));
+        def.totalEarned = Math.max(def.coins, safeNum(rawObj.totalEarned, 0));
+        def.totalTaps = Math.max(0, Math.floor(safeNum(rawObj.totalTaps, 0)));
+        def.totalCrits = Math.max(0, Math.floor(safeNum(rawObj.totalCrits, 0)));
+        def.energy = Math.max(0, safeNum(rawObj.energy, 500));
+
+        if (rawObj.boosters && typeof rawObj.boosters === 'object') {
+            for (var bKey in def.boosters) {
+                def.boosters[bKey] = Math.max(0, Math.floor(safeNum(rawObj.boosters[bKey], 0)));
+            }
+        }
+
+        if (rawObj.donated && typeof rawObj.donated === 'object') {
+            def.donated.energyProCount = Math.min(3, Math.max(0, Math.floor(safeNum(rawObj.donated.energyProCount, 0))));
+            def.donated.asicBoostCount = Math.min(3, Math.max(0, Math.floor(safeNum(rawObj.donated.asicBoostCount, 0))));
+            def.donated.vipPass = rawObj.donated.vipPass === true;
+            def.donated.whalePack = rawObj.donated.whalePack === true;
+        }
+
+        if (rawObj.cards && typeof rawObj.cards === 'object') {
+            for (var cKey in rawObj.cards) {
+                if (typeof cKey === 'string') {
+                    def.cards[cKey] = Math.max(0, Math.floor(safeNum(rawObj.cards[cKey], 0)));
+                }
+            }
+        }
+
+        def.freeEnergyLeft = Math.max(0, Math.floor(safeNum(rawObj.freeEnergyLeft, 3)));
+        def.freeTurboLeft = Math.max(0, Math.floor(safeNum(rawObj.freeTurboLeft, 3)));
+
+        if (rawObj.specialState && typeof rawObj.specialState === 'object') {
+            def.specialState.invitedCount = Math.min(3, Math.max(0, Math.floor(safeNum(rawObj.specialState.invitedCount, 0))));
+            def.specialState.claimed = Array.isArray(rawObj.specialState.claimed)
+                ? rawObj.specialState.claimed.filter(function (x) { return typeof x === 'string'; })
+                : [];
+            def.specialState.pendingReady = Array.isArray(rawObj.specialState.pendingReady)
+                ? rawObj.specialState.pendingReady.filter(function (x) { return typeof x === 'string'; })
+                : [];
+        }
+
+        def.claimedQuests = Array.isArray(rawObj.claimedQuests)
+            ? rawObj.claimedQuests.filter(function (x) { return typeof x === 'string'; })
+            : [];
+
+        def.rivalBonusMult = Math.max(1, safeNum(rawObj.rivalBonusMult, 1));
+        def.soundEnabled = rawObj.soundEnabled !== false;
+        def.lastSavedAt = safeNum(rawObj.lastSavedAt, Date.now());
+
+        return def;
+    }
+
+    var state = createDefaultState();
+    var computed = {
+        tapPower: 1,
+        maxEnergy: 500,
+        energyRegen: 1,
+        critChance: 0,
+        autoClicks: 0,
+        profitPerHour: 0
+    };
+    var turboEndTime = 0;
+    var activeTab = 'tap';
+    var activeMiningCat = 'hardware';
+    var activeQuestCat = 'daily';
+    var activeTopSort = 'balance';
+    var autoMinerTickCounter = 0;
+    var specialTimers = {};
+    var cipherDraftValue = '';
+    var pendingTopupStars = 0;
+
+    function recalculateStats() {
+        var b = state.boosters || {};
+        var d = state.donated || {};
+
+        var baseTap = 1 + Math.max(0, Math.floor(safeNum(b.multitap, 0)));
+        computed.tapPower = d.vipPass ? Math.max(baseTap + 1, Math.round(baseTap * 1.25)) : baseTap;
+
+        computed.maxEnergy = 500
+            + Math.max(0, Math.floor(safeNum(b.energyLimit, 0))) * 250
+            + Math.max(0, Math.floor(safeNum(d.energyProCount, 0))) * 500;
+
+        computed.energyRegen = 1
+            + Math.max(0, Math.floor(safeNum(b.energyRegen, 0)))
+            + Math.max(0, Math.floor(safeNum(d.energyProCount, 0)));
+
+        var critTotal = Math.max(0, Math.floor(safeNum(b.critChance, 0))) + (d.whalePack ? 5 : 0);
+        computed.critChance = Math.min(25, critTotal);
+
+        computed.autoClicks = Math.max(0, Math.floor(safeNum(b.autoClicker, 0)));
+
+        var basePph = 0;
+        for (var i = 0; i < MINING_CARDS.length; i++) {
+            var card = MINING_CARDS[i];
+            var lvl = Math.max(0, Math.floor(safeNum(state.cards[card.id], 0)));
+            if (lvl > 0) {
+                basePph += getCardTotalPph(card, lvl);
+            }
+        }
+        var asicMult = 1 + Math.max(0, Math.floor(safeNum(d.asicBoostCount, 0))) * 0.15;
+        computed.profitPerHour = Math.max(0, Math.floor(basePph * asicMult));
+        state.profitPerHour = computed.profitPerHour;
+
+        if (state.energy > computed.maxEnergy) {
+            state.energy = computed.maxEnergy;
+        }
+    }
+
+    function saveGame() {
+        try {
+            state.lastSavedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+            // Игнорируем ограничения sandbox localStorage
+        }
+    }
+
+    function loadGame() {
+        var offlineEarned = 0;
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                state = sanitizeState(parsed);
+            } else {
+                state = createDefaultState();
+            }
+        } catch (err) {
+            state = createDefaultState();
+        }
+
+        recalculateStats();
+        checkDailyBoostersReset();
+        checkDailyMissionsReset();
+        // Офлайн-майнинг и восстановление энергии (3 часа или 6 часов с VIP-пассом)
+        var now = Date.now();
+        var elapsedSec = Math.max(0, (now - state.lastSavedAt) / 1000);
+        if (elapsedSec > 3) {
+            state.energy = Math.min(computed.maxEnergy, state.energy + elapsedSec * computed.energyRegen);
+
+            if (computed.profitPerHour > 0) {
+                var maxOfflineHours = (state.donated && state.donated.vipPass) ? 6 : 3;
+                var cappedSec = Math.min(elapsedSec, maxOfflineHours * 3600);
+                offlineEarned = Math.floor((computed.profitPerHour / 3600) * cappedSec);
+                if (offlineEarned > 0) {
+                    state.coins += offlineEarned;
+                    state.totalEarned += offlineEarned;
+                }
+            }
+        }
+
+        return offlineEarned;
+    }
+
+    /* =========================================================================
+       3. МАТЕМАТИКА ПРОГРЕССИИ И ФОРМАТИРОВАНИЯ
+       ========================================================================= */
+    function formatNum(n) {
+        var val = Math.floor(safeNum(n, 0));
+        if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
+        if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+        return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function getBoosterCost(def, lvl) {
+        var safeLvl = Math.max(0, Math.floor(safeNum(lvl, 0)));
+        return Math.max(1, Math.floor(def.baseCost * Math.pow(def.mult, safeLvl)));
+    }
+
+    function getCardCost(card, lvl) {
+        var safeLvl = Math.max(0, Math.floor(safeNum(lvl, 0)));
+        return Math.max(1, Math.floor(card.baseCost * Math.pow(1.65, safeLvl)));
+    }
+
+    function getCardTotalPph(card, lvl) {
+        var safeLvl = Math.max(0, Math.floor(safeNum(lvl, 0)));
+        if (safeLvl <= 0) return 0;
+        return Math.floor(card.basePph * (1 + (safeLvl - 1) * 0.25));
+    }
+
+    function getCardNextGain(card, lvl) {
+        var safeLvl = Math.max(0, Math.floor(safeNum(lvl, 0)));
+        return Math.max(1, getCardTotalPph(card, safeLvl + 1) - getCardTotalPph(card, safeLvl));
+    }
+
+    function getCardById(id) {
+        for (var i = 0; i < MINING_CARDS.length; i++) {
+            if (MINING_CARDS[i].id === id) return MINING_CARDS[i];
+        }
+        return null;
+    }
+
+    function isCardUnlocked(card) {
+        if (!card.req) return true;
+        var reqLvl = Math.max(0, Math.floor(safeNum(state.cards[card.req.id], 0)));
+        return reqLvl >= card.req.lvl;
+    }
+
+    function getCardLevelsOnly(s) {
+        var total = 0;
+        if (!s || !s.cards) return 0;
+        for (var c in s.cards) {
+            total += safeNum(s.cards[c], 0);
+        }
+        return total;
+    }
+
+    function getRankByEarned(earnedVal) {
+        var rankIdx = 0;
+        for (var i = RANKS.length - 1; i >= 0; i--) {
+            if (earnedVal >= RANKS[i].min) {
+                rankIdx = i;
+                break;
+            }
+        }
+        return { index: rankIdx, rank: RANKS[rankIdx], next: RANKS[rankIdx + 1] || null };
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO API (ЗВУК ЗОЛОТОЙ МОНЕТЫ) И УВЕДОМЛЕНИЯ
+       ========================================================================= */
+    var audioCtx = null;
+    function playSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+            if (!audioCtx) {
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'tap') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(920, now);
+                osc.frequency.exponentialRampToValueAtTime(1450, now + 0.055);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.start(now);
+                osc.stop(now + 0.065);
+            } else if (type === 'crit') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1180, now);
+                osc.frequency.exponentialRampToValueAtTime(1980, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } else if (type === 'buy') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.setValueAtTime(780, now + 0.07);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            }
+        } catch (e) {}
+    }
+
+    var toastTimer = null;
+    function showToast(text, icon) {
+        var toastEl = document.getElementById('toast');
+        if (!toastEl) return;
+        document.getElementById('toast-text').textContent = text;
+        document.getElementById('toast-icon').textContent = icon || '₿';
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastEl.classList.remove('show');
+        }, 2300);
+    }
+
+    /* =========================================================================
+       5. ОБРАБОТКА ТАПОВ ПО МОНЕТЕ BITCOIN (POINTERDOWN / CLICK БЕЗ ДУБЛЕЙ)
+       ========================================================================= */
+    var btcTapBtn = document.getElementById('btc-tap-btn');
+    var lastPointerTimestamp = 0;
+
+    function processBtcTap(clientX, clientY) {
+        if (state.energy < 1) {
+            showToast('Батарея разряжена! Подожди зарядку или возьми буст ⚡', '🔋');
+            return;
+        }
+
+        state.energy = Math.max(0, state.energy - 1);
+
+        var isTurbo = Date.now() < turboEndTime;
+        var isCrit = (Math.random() * 100) < computed.critChance;
+        var mult = (isTurbo ? 3 : 1) * (isCrit ? 5 : 1);
+        var earned = Math.max(1, computed.tapPower * mult);
+
+        state.coins += earned;
+        state.totalEarned += earned;
+        state.totalTaps += 1;
+        if (isCrit) state.totalCrits += 1;
+
+        checkDailyMissionsReset();
+        state.dailyStats.taps += 1;
+        state.dailyStats.earned += earned;
+
+        playSound(isCrit ? 'crit' : 'tap');
+
+        // 3D-наклон монеты в сторону точки нажатия
+        var rect = btcTapBtn.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        var tiltX = Math.max(-16, Math.min(16, ((clientY - cy) / (rect.height / 2)) * -14));
+        var tiltY = Math.max(-16, Math.min(16, ((clientX - cx) / (rect.width / 2)) * 14));
+
+        btcTapBtn.style.transform = 'perspective(650px) rotateX(' + tiltX.toFixed(1) + 'deg) rotateY(' + tiltY.toFixed(1) + 'deg) scale(0.94)';
+        setTimeout(function () {
+            btcTapBtn.style.transform = 'perspective(650px) rotateX(0deg) rotateY(0deg) scale(1)';
+        }, 95);
+
+        // Вылетающие цифры сатоши
+        var text = isCrit ? ('💎 +' + formatNum(earned) + ' ₿') : ('+' + formatNum(earned) + ' ₿');
+        var dmg = document.createElement('div');
+        dmg.className = isCrit ? 'float-dmg crit' : 'float-dmg';
+        dmg.textContent = text;
+        dmg.style.left = (clientX + (Math.random() - 0.5) * 26) + 'px';
+        dmg.style.top = (clientY - 12) + 'px';
+        document.body.appendChild(dmg);
+        setTimeout(function () {
+            if (dmg.parentNode) dmg.parentNode.removeChild(dmg);
+        }, 800);
+
+        updateAllUI();
+    }
+
+    if (window.PointerEvent) {
+        btcTapBtn.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.preventDefault();
+            lastPointerTimestamp = Date.now();
+            processBtcTap(e.clientX, e.clientY);
+        });
+    } else {
+        btcTapBtn.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            lastPointerTimestamp = Date.now();
+            for (var i = 0; i < e.changedTouches.length; i++) {
+                var t = e.changedTouches[i];
+                processBtcTap(t.clientX, t.clientY);
+            }
+        }, { passive: false });
+    }
+
+    btcTapBtn.addEventListener('click', function (e) {
+        if (Date.now() - lastPointerTimestamp < 450) return;
+        processBtcTap(e.clientX, e.clientY);
+    });
+
+    /* =========================================================================
+       6. УСИЛЕНИЯ И ЕЖЕДНЕВНЫЕ БУСТЫ (3/3 ЗАРЯДА)
+       ========================================================================= */
+    function checkDailyBoostersReset() {
+        var now = Date.now();
+        if (state.dailyResetAt > 0 && now >= state.dailyResetAt) {
+            state.freeEnergyLeft = 3;
+            state.freeTurboLeft = 3;
+            state.dailyResetAt = 0;
+        }
+    }
+
+    function scheduleDailyResetIfEmpty() {
+        if (state.dailyResetAt === 0 && (state.freeEnergyLeft < 3 || state.freeTurboLeft < 3)) {
+            state.dailyResetAt = Date.now() + 24 * 3600 * 1000;
+        }
+    }
+
+    function activateFreeEnergy() {
+        checkDailyBoostersReset();
+        if (state.freeEnergyLeft <= 0) {
+            showToast('Заряды энергии на сегодня исчерпаны! (3/3 в день)', '⏳');
+            return;
+        }
+        if (state.energy >= computed.maxEnergy) {
+            showToast('Батарея майнера уже заряжена на 100%!', '🔋');
+            return;
+        }
+        state.freeEnergyLeft -= 1;
+        state.energy = computed.maxEnergy;
+        checkDailyMissionsReset();
+        state.dailyStats.energyUsed += 1;
+        scheduleDailyResetIfEmpty();
+        playSound('buy');
+        showToast('Энергия восполнена на 100%! ⚡', '⚡');
+        saveGame();
+        updateAllUI();
+    }
+
+    function activateFreeTurbo() {
+        checkDailyBoostersReset();
+        if (state.freeTurboLeft <= 0) {
+            showToast('Заряды Турбо-разгона на сегодня использованы! (3/3)', '⏳');
+            return;
+        }
+        if (Date.now() < turboEndTime) {
+            showToast('Турбо-разгон уже активен! Тапай быстрее!', '🔥');
+            return;
+        }
+        state.freeTurboLeft -= 1;
+        turboEndTime = Date.now() + 20000; // 20 секунд турбо-разгона x3
+        checkDailyMissionsReset();
+        state.dailyStats.turboUsed += 1;
+        scheduleDailyResetIfEmpty();
+        playSound('buy');
+        showToast('ТУРБО-РАЗГОН x3 на 20 секунд активирован!', '🚀');
+        switchTab('tap');
+        saveGame();
+        updateAllUI();
+    }
+
+    function buyBooster(id) {
+        var def = null;
+        for (var i = 0; i < BOOSTERS.length; i++) {
+            if (BOOSTERS[i].id === id) { def = BOOSTERS[i]; break; }
+        }
+        if (!def) return;
+
+        var lvl = safeNum(state.boosters[id], 0);
+        if (lvl >= def.maxLvl) {
+            showToast('Достигнут максимальный уровень!', '👑');
+            return;
+        }
+        var cost = getBoosterCost(def, lvl);
+        if (state.coins < cost) {
+            showToast('Недостаточно сатоши (SAT)!', '⚠️');
+            return;
+        }
+
+        state.coins -= cost;
+        state.boosters[id] = lvl + 1;
+        recalculateStats();
+
+        if (id === 'energyLimit') {
+            state.energy = Math.min(computed.maxEnergy, state.energy + 250);
+        }
+
+        playSound('buy');
+        showToast(def.name + ' — уровень ' + state.boosters[id] + '!', def.icon);
+        saveGame();
+        renderBoosters();
+        updateAllUI();
+    }
+
+    function renderBoosters() {
+        checkDailyBoostersReset();
+        document.getElementById('ui-free-energy-badge').textContent = state.freeEnergyLeft + ' / 3';
+        document.getElementById('ui-free-turbo-badge').textContent = state.freeTurboLeft + ' / 3';
+
+        var btnE = document.getElementById('btn-free-energy');
+        btnE.className = state.freeEnergyLeft > 0 ? 'btn btn-btc' : 'btn btn-disabled';
+        btnE.style.padding = '9px 12px';
+        btnE.style.fontSize = '11px';
+
+        var btnT = document.getElementById('btn-free-turbo');
+        btnT.className = state.freeTurboLeft > 0 ? 'btn btn-cyan' : 'btn btn-disabled';
+        btnT.style.padding = '9px 12px';
+        btnT.style.fontSize = '11px';
+
+        var container = document.getElementById('boosters-container');
+        container.innerHTML = '';
+
+        for (var i = 0; i < BOOSTERS.length; i++) {
+            var def = BOOSTERS[i];
+            var lvl = safeNum(state.boosters[def.id], 0);
+            var isMax = lvl >= def.maxLvl;
+            var cost = isMax ? 0 : getBoosterCost(def, lvl);
+            var canBuy = !isMax && state.coins >= cost;
+
+            var statHint = '';
+            if (def.id === 'multitap') statHint = 'Добыча: +' + computed.tapPower + ' → +' + (computed.tapPower + 1) + ' ₿';
+            if (def.id === 'energyLimit') statHint = 'Батарея: ' + computed.maxEnergy + ' → ' + (computed.maxEnergy + 250);
+            if (def.id === 'energyRegen') statHint = 'Охлаждение: +' + computed.energyRegen + '/с → +' + (computed.energyRegen + 1) + '/с';
+            if (def.id === 'critChance') statHint = isMax ? ('Макс. крит-блок: ' + computed.critChance + '%') : ('Крит-блок x5: ' + computed.critChance + '% → ' + (computed.critChance + 1) + '%');
+            if (def.id === 'autoClicker') {
+                var curAuto = Math.max(1, Math.floor(computed.tapPower * 0.5)) * computed.autoClicks;
+                var nextAuto = Math.max(1, Math.floor(computed.tapPower * 0.5)) * (computed.autoClicks + 1);
+                statHint = isMax ? ('Асик-бот: +' + curAuto + ' ₿ / 2с') : ('Асик-бот: +' + curAuto + ' → +' + nextAuto + ' ₿ / 2с');
+            }
+
+            var cardEl = document.createElement('div');
+            cardEl.className = 'glass item-card' + (canBuy ? ' affordable' : '');
+            cardEl.innerHTML =
+                '<div class="item-row">' +
+                    '<div class="item-left">' +
+                        '<div class="item-icon">' + def.icon + '</div>' +
+                        '<div class="item-info">' +
+                            '<div class="item-title-row">' +
+                                '<span class="item-name">' + def.name + '</span>' +
+                                '<span class="lvl-badge">ур. ' + lvl + '</span>' +
+                            '</div>' +
+                            '<div class="item-desc">' + def.desc + '</div>' +
+                            '<div class="item-gain">' + statHint + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    (isMax
+                        ? '<span class="lvl-badge" style="padding: 7px 10px;">МАКС</span>'
+                        : '<button data-buy-booster="' + def.id + '" class="btn ' + (canBuy ? 'btn-btc' : 'btn-disabled') + '" style="padding: 9px 11px; font-size: 11px; flex-shrink: 0;">₿ ' + formatNum(cost) + '</button>'
+                    ) +
+                '</div>';
+            container.appendChild(cardEl);
+        }
+    }
+
+    /* =========================================================================
+       7. ФЕРМА (4 КАТЕГОРИИ, 17 КАРТОЧЕК С УСЛОВИЯМИ РАЗБЛОКИРОВКИ)
+       ========================================================================= */
+    function buyMiningCard(cardId) {
+        var card = getCardById(cardId);
+        if (!card) return;
+
+        if (!isCardUnlocked(card)) {
+            var reqCard = getCardById(card.req.id);
+            showToast('Требуется: «' + (reqCard ? reqCard.name : card.req.id) + '» ' + card.req.lvl + ' ур.!', '🔒');
+            return;
+        }
+
+        var lvl = safeNum(state.cards[cardId], 0);
+        var cost = getCardCost(card, lvl);
+        if (state.coins < cost) {
+            showToast('Недостаточно сатоши для покупки оборудования!', '⚠️');
+            return;
+        }
+
+        state.coins -= cost;
+        state.cards[cardId] = lvl + 1;
+        checkDailyMissionsReset();
+        state.dailyStats.cardsBought += 1;
+        recalculateStats();
+
+        playSound('buy');
+        showToast(card.name + ' — уровень ' + state.cards[cardId] + '!', card.icon);
+        saveGame();
+        renderMiningCards();
+        updateAllUI();
+    }
+
+    function renderMiningCards() {
+        var container = document.getElementById('mining-container');
+        container.innerHTML = '';
+
+        for (var i = 0; i < MINING_CARDS.length; i++) {
+            var card = MINING_CARDS[i];
+            if (card.cat !== activeMiningCat) continue;
+
+            var unlocked = isCardUnlocked(card);
+            var lvl = safeNum(state.cards[card.id], 0);
+            var cost = getCardCost(card, lvl);
+            var curPph = getCardTotalPph(card, lvl);
+            var nextGain = getCardNextGain(card, lvl);
+            var canBuy = unlocked && state.coins >= cost;
+
+            var footerRightHtml = '';
+            if (!unlocked) {
+                var reqCard = getCardById(card.req.id);
+                var reqName = reqCard ? reqCard.name : card.req.id;
+                footerRightHtml = '<span style="font-size: 10px; font-weight: 800; color: #f87171; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.3); padding: 6px 8px; border-radius: 10px;">🔒 ' + reqName + ' ур. ' + card.req.lvl + '</span>';
+            } else {
+                footerRightHtml = '<button data-buy-card="' + card.id + '" class="btn ' + (canBuy ? 'btn-btc' : 'btn-disabled') + '" style="padding: 8px 12px; font-size: 11px;">₿ ' + formatNum(cost) + '</button>';
+            }
+
+            var el = document.createElement('div');
+            el.className = 'glass item-card' + (canBuy ? ' affordable' : '');
+            if (!unlocked) el.style.opacity = '0.72';
+            el.innerHTML =
+                '<div class="item-row">' +
+                    '<div class="item-left">' +
+                        '<div class="item-icon">' + (unlocked ? card.icon : '🔒') + '</div>' +
+                        '<div class="item-info">' +
+                            '<div class="item-title-row">' +
+                                '<span class="item-name">' + card.name + '</span>' +
+                                '<span class="lvl-badge">ур. ' + lvl + '</span>' +
+                            '</div>' +
+                            '<div class="item-desc">' + card.desc + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="card-footer">' +
+                    '<div style="display: flex; align-items: center; gap: 8px; font-size: 11px;">' +
+                        '<span style="color: #94a3b8;">Доход: <b style="color:#fff;">' + formatNum(curPph) + '/ч</b></span>' +
+                        '<span style="background: rgba(52,211,153,0.16); color: #34d399; padding: 2px 7px; border-radius: 7px; font-weight: 800;">+' + formatNum(nextGain) + '/ч</span>' +
+                    '</div>' +
+                    footerRightHtml +
+                '</div>';
+            container.appendChild(el);
+        }
+    }
+
+    /* =========================================================================
+       8. ЗАДАНИЯ: ЕЖЕДНЕВНЫЕ, АКТИВНОСТИ (ШИФР БЕЗ PROMPT) И ДОСТИЖЕНИЯ
+       ========================================================================= */
+    function checkDailyMissionsReset() {
+        var now = Date.now();
+        if (!state.dailyMissionsResetAt || now >= state.dailyMissionsResetAt) {
+            state.dailyMissionsResetAt = now + 24 * 3600 * 1000;
+            state.dailyStats = {
+                taps: 0,
+                earned: 0,
+                cardsBought: 0,
+                turboUsed: 0,
+                energyUsed: 0
+            };
+            state.claimedDailyMissions = [];
+        }
+    }
+
+    function formatCountdown(ms) {
+        var totalSec = Math.max(0, Math.floor(ms / 1000));
+        var h = Math.floor(totalSec / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function isDailyBonusReady() {
+        return (Date.now() - state.lastDailyClaimAt) >= 20 * 3600 * 1000;
+    }
+
+    function getDailyRewardValue() {
+        var dayIdx = Math.min(7, Math.max(1, state.dailyStreak)) - 1;
+        return DAILY_REWARDS[dayIdx];
+    }
+
+    function claimDailyBonus() {
+        if (!isDailyBonusReady()) {
+            showToast('Ежедневная награда уже получена сегодня!', '⏳');
+            return;
+        }
+        if (state.lastDailyClaimAt > 0 && (Date.now() - state.lastDailyClaimAt) > 48 * 3600 * 1000) {
+            state.dailyStreak = 1;
+        }
+        var reward = getDailyRewardValue();
+        state.coins += reward;
+        state.totalEarned += reward;
+        checkDailyMissionsReset();
+        state.dailyStats.earned += reward;
+        state.dailyStreak = state.dailyStreak >= 7 ? 1 : (state.dailyStreak + 1);
+        state.lastDailyClaimAt = Date.now();
+
+        playSound('buy');
+        showToast('Получено +' + formatNum(reward) + ' ₿!', '🎁');
+        saveGame();
+        renderQuests();
+        updateAllUI();
+    }
+
+    function claimDailyMission(missionId) {
+        checkDailyMissionsReset();
+        if (state.claimedDailyMissions.indexOf(missionId) !== -1) return;
+        var m = null;
+        for (var i = 0; i < DAILY_MISSIONS.length; i++) {
+            if (DAILY_MISSIONS[i].id === missionId) { m = DAILY_MISSIONS[i]; break; }
+        }
+        if (!m) return;
+        if (m.getVal(state) < m.target) {
+            showToast('Миссия ещё не выполнена!', '📅');
+            return;
+        }
+
+        state.claimedDailyMissions.push(missionId);
+        state.coins += m.reward;
+        state.totalEarned += m.reward;
+
+        playSound('buy');
+        showToast('Миссия выполнена: +' + formatNum(m.reward) + ' ₿!', '✅');
+        saveGame();
+        renderQuests();
+        updateAllUI();
+    }
+
+    function handleSpecialTaskAction(taskId) {
+        var task = null;
+        for (var i = 0; i < SPECIAL_TASKS.length; i++) {
+            if (SPECIAL_TASKS[i].id === taskId) { task = SPECIAL_TASKS[i]; break; }
+        }
+        if (!task) return;
+        if (state.specialState.claimed.indexOf(taskId) !== -1) return;
+
+        if (task.type === 'social' || task.type === 'wallet' || task.type === 'guide') {
+            if (state.specialState.pendingReady.indexOf(taskId) !== -1) {
+                state.specialState.claimed.push(taskId);
+                state.coins += task.reward;
+                state.totalEarned += task.reward;
+                state.dailyStats.earned += task.reward;
+                playSound('buy');
+                showToast('Награда получена: +' + formatNum(task.reward) + ' ₿!', task.icon);
+                saveGame();
+                renderQuests();
+                updateAllUI();
+                return;
+            }
+
+            if (specialTimers[taskId]) return;
+            specialTimers[taskId] = true;
+            showToast(task.type === 'guide' ? 'Изучаем гайд по халвингу (3 сек)...' : 'Проверяем выполнение (3 сек)...', '⏳');
+            renderSpecialTasks();
+
+            setTimeout(function () {
+                delete specialTimers[taskId];
+                if (state.specialState.pendingReady.indexOf(taskId) === -1) {
+                    state.specialState.pendingReady.push(taskId);
+                }
+                saveGame();
+                renderQuests();
+                updateAllUI();
+                showToast('Проверка пройдена! Заберите награду ₿', '✅');
+            }, 3000);
+            return;
+        }
+
+        if (task.type === 'invite') {
+            if (state.specialState.invitedCount >= 3) {
+                state.specialState.claimed.push(taskId);
+                state.coins += task.reward;
+                state.totalEarned += task.reward;
+                state.dailyStats.earned += task.reward;
+                playSound('buy');
+                showToast('Бонус пула получен: +' + formatNum(task.reward) + ' ₿!', '🤝');
+                saveGame();
+                renderQuests();
+                updateAllUI();
+                return;
+            }
+
+            try {
+                var tmpInput = document.createElement('input');
+                tmpInput.value = 'https://t.me/BitcoinTapBot?start=pool_' + Math.max(1000, state.totalTaps);
+                document.body.appendChild(tmpInput);
+                tmpInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tmpInput);
+            } catch (e) {}
+
+            state.specialState.invitedCount = Math.min(3, state.specialState.invitedCount + 1);
+            playSound('tap');
+            showToast('Ссылка скопирована! Друг в пуле (' + state.specialState.invitedCount + '/3)', '🔗');
+            saveGame();
+            renderQuests();
+            updateAllUI();
+            return;
+        }
+
+        if (task.type === 'cipher') {
+            var inputEl = document.getElementById('cipher-code-input');
+            var rawCode = (inputEl ? inputEl.value : cipherDraftValue).trim().toUpperCase();
+            var validCodes = ['SATOSHI', 'HALVING', 'BITCOIN', 'BTC', '21000000'];
+            if (validCodes.indexOf(rawCode) !== -1) {
+                state.specialState.claimed.push(taskId);
+                state.coins += task.reward;
+                state.totalEarned += task.reward;
+                state.dailyStats.earned += task.reward;
+                cipherDraftValue = '';
+                playSound('buy');
+                showToast('Шифр взломан! Награда +' + formatNum(task.reward) + ' ₿!', '🔓');
+                saveGame();
+                renderQuests();
+                updateAllUI();
+            } else {
+                showToast('Неверный шифр! Попробуй SATOSHI или HALVING', '🔐');
+            }
+        }
+    }
+
+    function claimQuest(questId) {
+        if (state.claimedQuests.indexOf(questId) !== -1) return;
+        var q = null;
+        for (var i = 0; i < QUESTS.length; i++) {
+            if (QUESTS[i].id === questId) { q = QUESTS[i]; break; }
+        }
+        if (!q) return;
+
+        if (q.getVal(state) < q.target) {
+            showToast('Условие достижения ещё не выполнено!', '🎯');
+            return;
+        }
+
+        state.claimedQuests.push(questId);
+        state.coins += q.reward;
+        state.totalEarned += q.reward;
+        state.dailyStats.earned += q.reward;
+
+        playSound('buy');
+        showToast('Достижение открыто: +' + formatNum(q.reward) + ' ₿!', '🏆');
+        saveGame();
+        renderQuests();
+        updateAllUI();
+    }
+
+    function renderDailyMissions() {
+        checkDailyMissionsReset();
+        var timerEl = document.getElementById('ui-daily-missions-timer');
+        if (timerEl) {
+            timerEl.textContent = 'Сброс через ' + formatCountdown(state.dailyMissionsResetAt - Date.now());
+        }
+
+        var ready = isDailyBonusReady();
+        var reward = getDailyRewardValue();
+        var displayDay = Math.min(7, Math.max(1, state.dailyStreak));
+        document.getElementById('ui-daily-streak').textContent = 'День ' + displayDay + ' / 7';
+        document.getElementById('ui-daily-reward-text').textContent = ready
+            ? ('Награда: +' + formatNum(reward) + ' ₿')
+            : 'Получено! Возвращайся завтра';
+
+        var dailyBtn = document.getElementById('btn-claim-daily');
+        dailyBtn.className = ready ? 'btn btn-btc' : 'btn btn-disabled';
+        dailyBtn.textContent = ready ? 'Забрать' : 'Готово ✓';
+        dailyBtn.style.padding = '9px 13px';
+        dailyBtn.style.fontSize = '11px';
+
+        var container = document.getElementById('daily-missions-container');
+        container.innerHTML = '';
+
+        for (var i = 0; i < DAILY_MISSIONS.length; i++) {
+            var m = DAILY_MISSIONS[i];
+            var claimed = state.claimedDailyMissions.indexOf(m.id) !== -1;
+            var cur = m.getVal(state);
+            var done = cur >= m.target;
+            var pct = Math.min(100, Math.max(0, (cur / m.target) * 100));
+
+            var rightHtml = '';
+            if (claimed) {
+                rightHtml = '<span class="lvl-badge" style="padding: 7px 10px; background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.3);">Готово ✓</span>';
+            } else if (done) {
+                rightHtml = '<button data-claim-daily-mission="' + m.id + '" class="btn btn-btc" style="padding: 9px 12px; font-size: 11px;">Забрать</button>';
+            } else {
+                rightHtml = '<span style="font-size: 11px; font-weight: 800; color: #94a3b8; flex-shrink: 0;">' + formatNum(Math.min(cur, m.target)) + ' / ' + formatNum(m.target) + '</span>';
+            }
+
+            var el = document.createElement('div');
+            el.className = 'glass item-card' + (!claimed && done ? ' affordable' : '');
+            el.innerHTML =
+                '<div class="item-row">' +
+                    '<div class="item-left">' +
+                        '<div class="item-icon">' + m.icon + '</div>' +
+                        '<div class="item-info">' +
+                            '<div class="item-name">' + m.title + '</div>' +
+                            '<div class="item-desc">' + m.desc + '</div>' +
+                            '<div class="item-gain" style="color: #fbbf24;">Награда: +' + formatNum(m.reward) + ' ₿</div>' +
+                        '</div>' +
+                    '</div>' +
+                    rightHtml +
+                '</div>' +
+                (!claimed
+                    ? '<div class="quest-progress-wrap"><div class="quest-progress-fill" style="width:' + pct.toFixed(1) + '%;"></div></div>'
+                    : '');
+            container.appendChild(el);
+        }
+    }
+
+    function renderSpecialTasks() {
+        var activeInput = document.getElementById('cipher-code-input');
+        if (activeInput) cipherDraftValue = activeInput.value;
+
+        var container = document.getElementById('special-tasks-container');
+        container.innerHTML = '';
+
+        for (var i = 0; i < SPECIAL_TASKS.length; i++) {
+            var t = SPECIAL_TASKS[i];
+            var claimed = state.specialState.claimed.indexOf(t.id) !== -1;
+            var isReady = state.specialState.pendingReady.indexOf(t.id) !== -1;
+            var isChecking = !!specialTimers[t.id];
+
+            var el = document.createElement('div');
+            el.className = 'glass item-card' + (!claimed && (isReady || (t.type === 'invite' && state.specialState.invitedCount >= 3)) ? ' affordable' : '');
+
+            var actionArea = '';
+            if (claimed) {
+                actionArea = '<span class="lvl-badge" style="padding: 7px 10px; background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.3);">Выполнено ✓</span>';
+            } else if (t.type === 'social' || t.type === 'wallet' || t.type === 'guide') {
+                if (isChecking) {
+                    actionArea = '<button class="btn btn-disabled" style="padding: 9px 11px; font-size: 11px;">Проверка...</button>';
+                } else if (isReady) {
+                    actionArea = '<button data-special-action="' + t.id + '" class="btn btn-btc" style="padding: 9px 12px; font-size: 11px;">Забрать</button>';
+                } else {
+                    actionArea = '<button data-special-action="' + t.id + '" class="btn btn-cyan" style="padding: 9px 11px; font-size: 11px;">' + t.actionText + '</button>';
+                }
+            } else if (t.type === 'invite') {
+                var invCount = state.specialState.invitedCount;
+                if (invCount >= 3) {
+                    actionArea = '<button data-special-action="' + t.id + '" class="btn btn-btc" style="padding: 9px 12px; font-size: 11px;">Забрать</button>';
+                } else {
+                    actionArea = '<button data-special-action="' + t.id + '" class="btn btn-cyan" style="padding: 9px 11px; font-size: 11px;">Пригласить (' + invCount + '/3)</button>';
+                }
+            }
+
+            var extraFooter = '';
+            if (!claimed && t.type === 'cipher') {
+                extraFooter =
+                    '<div class="card-footer">' +
+                        '<input id="cipher-code-input" class="cipher-input" type="text" maxlength="16" placeholder="Введи шифр дня..." value="' + escapeHtml(cipherDraftValue) + '">' +
+                        '<button data-special-action="' + t.id + '" class="btn btn-btc" style="padding: 8px 13px; font-size: 11px; flex-shrink: 0;">Ввести</button>' +
+                    '</div>';
+            } else if (!claimed && t.type === 'invite') {
+                var invPct = (state.specialState.invitedCount / 3) * 100;
+                extraFooter = '<div class="quest-progress-wrap"><div class="quest-progress-fill" style="width:' + invPct.toFixed(0) + '%;"></div></div>';
+            }
+
+            el.innerHTML =
+                '<div class="item-row">' +
+                    '<div class="item-left">' +
+                        '<div class="item-icon">' + t.icon + '</div>' +
+                        '<div class="item-info">' +
+                            '<div class="item-name">' + t.title + '</div>' +
+                            '<div class="item-desc">' + t.desc + '</div>' +
+                            '<div class="item-gain" style="color: #fbbf24;">Награда: +' + formatNum(t.reward) + ' ₿</div>' +
+                        '</div>' +
+                    '</div>' +
+                    actionArea +
+                '</div>' +
+                extraFooter;
+            container.appendChild(el);
+        }
+    }
+
+    function renderAchievements() {
+        var container = document.getElementById('quests-container');
+        container.innerHTML = '';
+
+        for (var i = 0; i < QUESTS.length; i++) {
+            var q = QUESTS[i];
+            var claimed = state.claimedQuests.indexOf(q.id) !== -1;
+            var cur = q.getVal(state);
+            var done = cur >= q.target;
+            var pct = Math.min(100, Math.max(0, (cur / q.target) * 100));
+
+            var btnHtml = '';
+            if (claimed) {
+                btnHtml = '<span class="lvl-badge" style="padding: 7px 10px; background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.3);">Получено ✓</span>';
+            } else if (done) {
+                btnHtml = '<button data-claim-quest="' + q.id + '" class="btn btn-btc" style="padding: 9px 12px; font-size: 11px;">Забрать</button>';
+            } else {
+                btnHtml = '<span style="font-size: 11px; font-weight: 800; color: #94a3b8; flex-shrink: 0;">' + formatNum(Math.min(cur, q.target)) + ' / ' + formatNum(q.target) + '</span>';
+            }
+
+            var el = document.createElement('div');
+            el.className = 'glass item-card' + (!claimed && done ? ' affordable' : '');
+            el.innerHTML =
+                '<div class="item-row">' +
+                    '<div class="item-left">' +
+                        '<div class="item-icon">' + q.icon + '</div>' +
+                        '<div class="item-info">' +
+                            '<div class="item-name">' + q.title + '</div>' +
+                            '<div class="item-desc">' + q.desc + '</div>' +
+                            '<div class="item-gain" style="color: #fbbf24;">Награда: +' + formatNum(q.reward) + ' ₿</div>' +
+                        '</div>' +
+                    '</div>' +
+                    btnHtml +
+                '</div>' +
+                (!claimed
+                    ? '<div class="quest-progress-wrap"><div class="quest-progress-fill" style="width:' + pct.toFixed(1) + '%;"></div></div>'
+                    : '');
+            container.appendChild(el);
+        }
+    }
+
+    function renderQuests() {
+        document.getElementById('qpanel-daily').style.display = activeQuestCat === 'daily' ? 'block' : 'none';
+        document.getElementById('qpanel-special').style.display = activeQuestCat === 'special' ? 'block' : 'none';
+        document.getElementById('qpanel-achievements').style.display = activeQuestCat === 'achievements' ? 'block' : 'none';
+
+        if (activeQuestCat === 'daily') renderDailyMissions();
+        if (activeQuestCat === 'special') renderSpecialTasks();
+        if (activeQuestCat === 'achievements') renderAchievements();
+    }
+
+    /* =========================================================================
+       9. ЛИДЕРБОРД (ПОДИУМ ТОП-3 И 25 СОПЕРНИКОВ + СМЕНА НИКНЕЙМА)
+       ========================================================================= */
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function getLeaderboardEntries() {
+        var mult = Math.max(1, safeNum(state.rivalBonusMult, 1));
+        var list = [];
+
+        for (var i = 0; i < BASE_RIVALS.length; i++) {
+            var r = BASE_RIVALS[i];
+            var curBal = Math.floor(r.balance * mult);
+            var curPph = Math.floor(r.pph * (1 + (mult - 1) * 0.7));
+            var rRank = getRankByEarned(curBal).rank;
+            list.push({
+                id: r.id,
+                nick: r.nick,
+                avatar: r.avatar,
+                balance: curBal,
+                pph: curPph,
+                leagueName: rRank.name,
+                leagueIcon: rRank.icon,
+                isMe: false
+            });
+        }
+
+        var myRank = getRankByEarned(state.totalEarned).rank;
+        var nickDisplay = state.playerNick || 'Miner';
+        list.push({
+            id: 'player_me',
+            nick: nickDisplay,
+            avatar: (state.donated && state.donated.vipPass) ? '👑' : '₿',
+            balance: Math.floor(state.totalEarned),
+            pph: Math.floor(computed.profitPerHour),
+            leagueName: myRank.name,
+            leagueIcon: myRank.icon,
+            isVip: !!(state.donated && state.donated.vipPass),
+            isWhale: !!(state.donated && state.donated.whalePack),
+            isMe: true
+        });
+
+        var sortKey = activeTopSort === 'pph' ? 'pph' : 'balance';
+        list.sort(function (a, b) {
+            if (b[sortKey] !== a[sortKey]) return b[sortKey] - a[sortKey];
+            return b.balance - a.balance;
+        });
+
+        return list;
+    }
+
+    function renderLeaderboard() {
+        var curNick = state.playerNick || 'Miner';
+        var topNickEl = document.getElementById('ui-top-current-nick');
+        if (topNickEl) {
+            topNickEl.innerHTML = escapeHtml(curNick)
+                + ((state.donated && state.donated.vipPass) ? ' <span class="vip-badge">👑 VIP</span>' : '')
+                + ((state.donated && state.donated.whalePack) ? ' <span class="whale-badge">🐳 WHALE</span>' : '');
+        }
+
+        var entries = getLeaderboardEntries();
+        var sortKey = activeTopSort === 'pph' ? 'pph' : 'balance';
+        var suffix = sortKey === 'pph' ? ' ₿/ч' : ' ₿';
+
+        var myPos = entries.length;
+        var nextAbove = null;
+        for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isMe) {
+                myPos = i + 1;
+                if (i > 0) nextAbove = entries[i - 1];
+                break;
+            }
+        }
+
+        document.getElementById('ui-my-rank-summary').textContent = 'Твоё место: #' + myPos + ' из ' + entries.length;
+        if (nextAbove) {
+            var diff = Math.max(1, nextAbove[sortKey] - entries[myPos - 1][sortKey] + 1);
+            document.getElementById('ui-top-gap-chip').textContent = 'До #' + (myPos - 1) + ': ' + formatNum(diff) + suffix;
+        } else {
+            document.getElementById('ui-top-gap-chip').textContent = '👑 Ты лидер топа!';
+        }
+
+        var podiumEl = document.getElementById('podium-container');
+        podiumEl.innerHTML = '';
+        var podiumOrder = [
+            { idx: 1, place: 2, medal: '🥈' },
+            { idx: 0, place: 1, medal: '👑' },
+            { idx: 2, place: 3, medal: '🥉' }
+        ];
+
+        for (var p = 0; p < podiumOrder.length; p++) {
+            var item = podiumOrder[p];
+            var user = entries[item.idx];
+            if (!user) continue;
+            var pCard = document.createElement('div');
+            pCard.className = 'podium-card rank-' + item.place;
+            if (user.isMe) pCard.style.boxShadow = '0 0 22px rgba(247, 147, 26, 0.65)';
+            pCard.innerHTML =
+                '<div style="font-size: 16px; line-height: 1;">' + item.medal + '</div>' +
+                '<div class="podium-avatar">' + user.avatar + '</div>' +
+                '<div style="font-size: 11px; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:' + (user.isMe ? '#fde047' : '#fff') + ';">' +
+                    escapeHtml(user.nick) + (user.isMe ? ' (Ты)' : '') +
+                '</div>' +
+                '<div style="font-size: 9.5px; color: #94a3b8; margin-top: 2px;">' + user.leagueIcon + ' #' + item.place + '</div>' +
+                '<div style="font-size: 11px; font-weight: 900; color: #fbbf24; margin-top: 4px;">' + formatNum(user[sortKey]) + suffix + '</div>';
+            podiumEl.appendChild(pCard);
+        }
+
+        var listEl = document.getElementById('leaderboard-list');
+        listEl.innerHTML = '';
+
+        for (var j = 0; j < entries.length; j++) {
+            var rowUser = entries[j];
+            var place = j + 1;
+            var placeLabel = place === 1 ? '🥇' : (place === 2 ? '🥈' : (place === 3 ? '🥉' : ('#' + place)));
+
+            var badgesHtml = '';
+            if (rowUser.isMe) badgesHtml += '<span class="lvl-badge">ТЫ</span>';
+            if (rowUser.isVip) badgesHtml += '<span class="vip-badge">👑 VIP</span>';
+            if (rowUser.isWhale) badgesHtml += '<span class="whale-badge">🐳 WHALE</span>';
+
+            var rowDiv = document.createElement('div');
+            rowDiv.className = 'glass lb-row' + (rowUser.isMe ? ' is-me' : '');
+            rowDiv.innerHTML =
+                '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">' +
+                    '<div class="lb-rank-num" style="' + (place <= 3 ? 'font-size:16px;' : '') + '">' + placeLabel + '</div>' +
+                    '<div class="item-icon" style="width: 38px; height: 38px; font-size: 18px; border-radius: 50%;">' + rowUser.avatar + '</div>' +
+                    '<div class="item-info">' +
+                        '<div class="item-title-row">' +
+                            '<span class="item-name" style="' + (rowUser.isMe ? 'color:#fde047;' : '') + '">' + escapeHtml(rowUser.nick) + '</span>' +
+                            badgesHtml +
+                        '</div>' +
+                        '<div class="item-desc">' + rowUser.leagueIcon + ' ' + rowUser.leagueName + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align: right; flex-shrink: 0;">' +
+                    '<div style="font-size: 12px; font-weight: 900; color: #fbbf24;">' + formatNum(rowUser[sortKey]) + suffix + '</div>' +
+                    '<div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">' +
+                        (sortKey === 'pph' ? ('Капитал: ' + formatNum(rowUser.balance) + ' ₿') : ('Прибыль: +' + formatNum(rowUser.pph) + '/ч')) +
+                    '</div>' +
+                '</div>';
+            listEl.appendChild(rowDiv);
+        }
+    }
+
+    /* =========================================================================
+       9.5. РЕГИСТРАЦИЯ НИКНЕЙМА, СМЕНА ЗА 30 ⭐ И МАГАЗИН TELEGRAM STARS
+       ========================================================================= */
+    function validateNickname(raw) {
+        var trimmed = String(raw || '').trim();
+        if (trimmed.length < 3 || trimmed.length > 16) {
+            return { ok: false, error: 'Никнейм должен содержать от 3 до 16 символов.' };
+        }
+        if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(trimmed)) {
+            return { ok: false, error: 'Разрешены только буквы, цифры, _ и - без пробелов.' };
+        }
+        return { ok: true, value: trimmed };
+    }
+
+    function openTopupModal(starsAmount, labelText) {
+        pendingTopupStars = Math.max(1, Math.floor(safeNum(starsAmount, 50)));
+        document.getElementById('star-pay-title').textContent = 'Пополнение ' + pendingTopupStars + ' ⭐' + (labelText ? (' (' + labelText + ')') : '');
+        document.getElementById('star-pay-amount-box').textContent = '+' + formatNum(pendingTopupStars) + ' ⭐ Telegram Stars';
+        document.getElementById('star-pay-modal').classList.add('open');
+    }
+
+    function getPackDynamicReward(packId) {
+        if (packId === 'pack_150') {
+            return Math.max(120000, Math.floor(computed.profitPerHour * 2.5));
+        }
+        if (packId === 'pack_750') {
+            return Math.max(10000000, Math.floor(computed.profitPerHour * 8));
+        }
+        return 0;
+    }
+
+    function buyStarPack(packId) {
+        var pack = null;
+        for (var i = 0; i < STAR_SHOP_PACKS.length; i++) {
+            if (STAR_SHOP_PACKS[i].id === packId) { pack = STAR_SHOP_PACKS[i]; break; }
+        }
+        if (!pack) return;
+
+        var d = state.donated;
+        if (pack.id === 'pack_100' && d.energyProCount >= 3) {
+            showToast('Энергоблок Pro уже улучшен до максимума (3/3)!', '🔋');
+            return;
+        }
+        if (pack.id === 'pack_300' && d.asicBoostCount >= 3) {
+            showToast('Золотой ASIC-ускоритель уже на максимуме (3/3)!', '🚀');
+            return;
+        }
+        if (pack.id === 'pack_500' && d.vipPass) {
+            showToast('VIP Крипто-пасс уже активирован навсегда!', '👑');
+            return;
+        }
+        if (pack.id === 'pack_750' && d.whalePack) {
+            showToast('Квантовый Мега-пак Китов уже приобретён!', '🐳');
+            return;
+        }
+
+        if (state.stars < pack.cost) {
+            showToast('Недостаточно ⭐! Нужно ' + pack.cost + ' ⭐ — пополни баланс выше.', '⭐');
+            return;
+        }
+
+        state.stars -= pack.cost;
+
+        if (pack.id === 'pack_50') {
+            state.coins += 15000;
+            state.totalEarned += 15000;
+            state.freeEnergyLeft += 3;
+            state.freeTurboLeft += 1;
+        } else if (pack.id === 'pack_100') {
+            d.energyProCount = Math.min(3, d.energyProCount + 1);
+            recalculateStats();
+            state.energy = computed.maxEnergy;
+        } else if (pack.id === 'pack_150') {
+            var btc150 = getPackDynamicReward('pack_150');
+            state.coins += btc150;
+            state.totalEarned += btc150;
+            state.boosters.multitap = safeNum(state.boosters.multitap, 0) + 2;
+            recalculateStats();
+        } else if (pack.id === 'pack_300') {
+            d.asicBoostCount = Math.min(3, d.asicBoostCount + 1);
+            state.coins += 500000;
+            state.totalEarned += 500000;
+            recalculateStats();
+        } else if (pack.id === 'pack_500') {
+            d.vipPass = true;
+            state.coins += 2000000;
+            state.totalEarned += 2000000;
+            recalculateStats();
+        } else if (pack.id === 'pack_750') {
+            var btc750 = getPackDynamicReward('pack_750');
+            d.whalePack = true;
+            state.coins += btc750;
+            state.totalEarned += btc750;
+            state.boosters.autoClicker = safeNum(state.boosters.autoClicker, 0) + 3;
+            recalculateStats();
+        }
+
+        playSound('buy');
+        showToast('Активирован набор: «' + pack.name + '»!', pack.icon);
+        saveGame();
+        renderStarShop();
+        updateAllUI();
+    }
+
+    function renderStarShop() {
+        var topupGrid = document.getElementById('stars-topup-container');
+        if (topupGrid) {
+            topupGrid.innerHTML = '';
+            for (var i = 0; i < STAR_TOPUP_PACKAGES.length; i++) {
+                var tp = STAR_TOPUP_PACKAGES[i];
+                var card = document.createElement('div');
+                card.className = 'topup-card' + (tp.featured ? ' featured' : '');
+                card.innerHTML =
+                    (tp.tag ? '<div class="topup-tag">' + tp.tag + '</div>' : '') +
+                    '<div style="font-size: 22px; line-height: 1;">' + tp.icon + '</div>' +
+                    '<div style="font-size: 14px; font-weight: 900; color: #fde047;">+' + formatNum(tp.stars) + ' ⭐</div>' +
+                    '<div style="font-size: 10px; color: #94a3b8; font-weight: 700;">' + tp.label + '</div>' +
+                    '<button data-topup-stars="' + tp.stars + '" data-topup-label="' + tp.label + '" class="btn btn-star" style="width: 100%; padding: 7px 6px; font-size: 11px; margin-top: 2px;">' +
+                        'Получить ' + formatNum(tp.stars) + ' ⭐' +
+                    '</button>';
+                topupGrid.appendChild(card);
+            }
+        }
+
+        var packsContainer = document.getElementById('star-packs-container');
+        if (packsContainer) {
+            packsContainer.innerHTML = '';
+            var d = state.donated;
+
+            for (var j = 0; j < STAR_SHOP_PACKS.length; j++) {
+                var p = STAR_SHOP_PACKS[j];
+                var boughtCount = 0;
+                var isMaxed = false;
+                if (p.id === 'pack_100') { boughtCount = d.energyProCount; isMaxed = boughtCount >= 3; }
+                if (p.id === 'pack_300') { boughtCount = d.asicBoostCount; isMaxed = boughtCount >= 3; }
+                if (p.id === 'pack_500') { boughtCount = d.vipPass ? 1 : 0; isMaxed = d.vipPass; }
+                if (p.id === 'pack_750') { boughtCount = d.whalePack ? 1 : 0; isMaxed = d.whalePack; }
+
+                var canAfford = !isMaxed && state.stars >= p.cost;
+
+                var dynamicNote = '';
+                if (p.id === 'pack_150') {
+                    dynamicNote = 'Сейчас выдаст: +' + formatNum(getPackDynamicReward('pack_150')) + ' ₿ + 2 ур. клика';
+                } else if (p.id === 'pack_750') {
+                    dynamicNote = 'Сейчас выдаст: +' + formatNum(getPackDynamicReward('pack_750')) + ' ₿ + бейдж WHALE';
+                } else if (p.maxPurchases > 1) {
+                    dynamicNote = 'Куплено: ' + boughtCount + ' / ' + p.maxPurchases;
+                }
+
+                var rightBtn = isMaxed
+                    ? '<span class="lvl-badge" style="padding: 7px 10px; background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.3);">АКТИВНО ✓</span>'
+                    : '<button data-buy-star-pack="' + p.id + '" class="btn ' + (canAfford ? 'btn-star' : 'btn-disabled') + '" style="padding: 9px 11px; font-size: 11px; flex-shrink: 0;">' + p.cost + ' ⭐</button>';
+
+                var el = document.createElement('div');
+                el.className = 'glass item-card' + (canAfford ? ' affordable' : '');
+                el.innerHTML =
+                    '<div class="item-row">' +
+                        '<div class="item-left">' +
+                            '<div class="item-icon" style="border-color: rgba(250, 204, 21, 0.35);">' + p.icon + '</div>' +
+                            '<div class="item-info">' +
+                                '<div class="item-title-row">' +
+                                    '<span class="item-name" style="color: #fde047;">' + p.name + '</span>' +
+                                '</div>' +
+                                '<div class="item-desc" style="white-space: normal; line-height: 1.3;">' + p.desc + '</div>' +
+                                (dynamicNote ? '<div class="item-gain">' + dynamicNote + '</div>' : '') +
+                            '</div>' +
+                        '</div>' +
+                        rightBtn +
+                    '</div>';
+                packsContainer.appendChild(el);
+            }
+        }
+    }
+
+    /* =========================================================================
+       10. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА (ЗАЩИЩЕНО TRY/CATCH)
+       ========================================================================= */
+    function switchTab(tabName) {
+        activeTab = tabName;
+        var views = ['tap', 'boosts', 'mining', 'quests', 'top', 'shop'];
+        for (var i = 0; i < views.length; i++) {
+            var v = views[i];
+            var viewEl = document.getElementById('view-' + v);
+            var navEl = document.querySelector('.nav-item[data-tab="' + v + '"]');
+            if (v === tabName) {
+                if (viewEl) viewEl.classList.add('active');
+                if (navEl) navEl.classList.add('active');
+            } else {
+                if (viewEl) viewEl.classList.remove('active');
+                if (navEl) navEl.classList.remove('active');
+            }
+        }
+        try {
+            if (tabName === 'boosts') renderBoosters();
+            if (tabName === 'mining') renderMiningCards();
+            if (tabName === 'quests') renderQuests();
+            if (tabName === 'top') renderLeaderboard();
+            if (tabName === 'shop') renderStarShop();
+        } catch (err) {}
+    }
+
+    function updateAllUI() {
+        try {
+            var balStr = formatNum(state.coins);
+            var nickStr = state.playerNick || 'Miner';
+            var headerNickEl = document.getElementById('ui-header-nick');
+            if (headerNickEl) {
+                headerNickEl.textContent = ((state.donated && state.donated.vipPass) ? '👑 ' : '') + nickStr;
+            }
+            document.getElementById('ui-stars-balance').textContent = formatNum(state.stars);
+            var shopStarsEl = document.getElementById('ui-stars-shop');
+            if (shopStarsEl) shopStarsEl.textContent = formatNum(state.stars);
+
+            document.getElementById('ui-balance').textContent = balStr;
+            document.getElementById('ui-balance-boosts').textContent = balStr;
+            document.getElementById('ui-balance-mining').textContent = balStr;
+            document.getElementById('ui-balance-quests').textContent = balStr;
+
+            var isTurbo = Date.now() < turboEndTime;
+            var displayTap = computed.tapPower * (isTurbo ? 3 : 1);
+            document.getElementById('ui-tap-power').textContent = '+' + formatNum(displayTap);
+            document.getElementById('ui-pph').textContent = '+' + formatNum(computed.profitPerHour);
+
+            var turboBadge = document.getElementById('turbo-badge');
+            if (isTurbo) {
+                turboBadge.classList.add('active');
+                btcTapBtn.classList.add('turbo-glow');
+                document.getElementById('turbo-sec').textContent = Math.max(1, Math.ceil((turboEndTime - Date.now()) / 1000));
+            } else {
+                turboBadge.classList.remove('active');
+                btcTapBtn.classList.remove('turbo-glow');
+            }
+
+            // Расчёт крипто-ранга
+            var rankInfo = getRankByEarned(state.totalEarned);
+            var curRank = rankInfo.rank;
+            var nextRank = rankInfo.next;
+            document.getElementById('ui-rank-title').textContent = curRank.icon + ' ' + curRank.name + ' (' + (rankInfo.index + 1) + '/' + RANKS.length + ')';
+
+            if (nextRank) {
+                var span = nextRank.min - curRank.min;
+                var pct = Math.min(100, Math.max(0, ((state.totalEarned - curRank.min) / span) * 100));
+                var remain = Math.max(0, nextRank.min - Math.floor(state.totalEarned));
+                document.getElementById('ui-to-next-league').textContent = formatNum(remain) + ' ₿';
+                document.getElementById('ui-rank-bar').style.width = pct.toFixed(1) + '%';
+                document.getElementById('ui-rank-progress').textContent = formatNum(state.totalEarned) + ' / ' + formatNum(nextRank.min);
+            } else {
+                document.getElementById('ui-to-next-league').textContent = 'МАКС 👑';
+                document.getElementById('ui-rank-bar').style.width = '100%';
+                document.getElementById('ui-rank-progress').textContent = 'САТОШИ НАКАМОТО 👑';
+            }
+
+            // Полоска энергии
+            document.getElementById('ui-energy-text').textContent = Math.floor(state.energy) + ' / ' + computed.maxEnergy;
+            document.getElementById('ui-regen-rate').textContent = computed.energyRegen;
+            var ePct = Math.min(100, Math.max(0, (state.energy / computed.maxEnergy) * 100));
+            document.getElementById('ui-energy-bar').style.width = ePct.toFixed(1) + '%';
+
+            // Точки уведомлений в нижней навигации
+            var hasBooster = BOOSTERS.some(function (b) {
+                var l = safeNum(state.boosters[b.id], 0);
+                return l < b.maxLvl && state.coins >= getBoosterCost(b, l);
+            });
+            document.getElementById('dot-boosts').classList.toggle('visible', hasBooster);
+
+            var hasCard = MINING_CARDS.some(function (c) {
+                if (!isCardUnlocked(c)) return false;
+                var l = safeNum(state.cards[c.id], 0);
+                return state.coins >= getCardCost(c, l);
+            });
+            document.getElementById('dot-mining').classList.toggle('visible', hasCard);
+
+            var hasDailyMissionReady = DAILY_MISSIONS.some(function (m) {
+                return state.claimedDailyMissions.indexOf(m.id) === -1 && m.getVal(state) >= m.target;
+            });
+            var hasSpecialReady = SPECIAL_TASKS.some(function (t) {
+                if (state.specialState.claimed.indexOf(t.id) !== -1) return false;
+                if (t.type === 'invite') return state.specialState.invitedCount >= 3;
+                return state.specialState.pendingReady.indexOf(t.id) !== -1;
+            });
+            var hasQuest = isDailyBonusReady() || hasDailyMissionReady || hasSpecialReady || QUESTS.some(function (q) {
+                return state.claimedQuests.indexOf(q.id) === -1 && q.getVal(state) >= q.target;
+            });
+            document.getElementById('dot-quests').classList.toggle('visible', hasQuest);
+        } catch (err) {}
+    }
+
+    function updateSoundButtonUI() {
+        document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-text').textContent = state.soundEnabled ? 'Звук' : 'Выкл';
+    }
+
+    /* =========================================================================
+       11. ОБРАБОТЧИКИ СОБЫТИЙ ИНТЕРФЕЙСА
+       ========================================================================= */
+    var navItems = document.querySelectorAll('.nav-item');
+    for (var n = 0; n < navItems.length; n++) {
+        navItems[n].addEventListener('click', function () {
+            var tab = this.getAttribute('data-tab');
+            if (tab) switchTab(tab);
+        });
+    }
+
+    document.getElementById('quick-boost-btn').addEventListener('click', function () {
+        switchTab('boosts');
+    });
+
+    var catBtns = document.querySelectorAll('#view-mining .cat-btn');
+    for (var c = 0; c < catBtns.length; c++) {
+        catBtns[c].addEventListener('click', function () {
+            for (var j = 0; j < catBtns.length; j++) catBtns[j].classList.remove('active');
+            this.classList.add('active');
+            activeMiningCat = this.getAttribute('data-cat') || 'hardware';
+            renderMiningCards();
+        });
+    }
+
+    var topSortBtns = document.querySelectorAll('.top-sort-btn');
+    for (var ts = 0; ts < topSortBtns.length; ts++) {
+        topSortBtns[ts].addEventListener('click', function () {
+            for (var j = 0; j < topSortBtns.length; j++) topSortBtns[j].classList.remove('active');
+            this.classList.add('active');
+            activeTopSort = this.getAttribute('data-sort') || 'balance';
+            renderLeaderboard();
+        });
+    }
+
+    // Стартовое окно ввода никнейма
+    document.getElementById('welcome-random-btn').addEventListener('click', function () {
+        var rnd = RANDOM_NICKS[Math.floor(Math.random() * RANDOM_NICKS.length)];
+        document.getElementById('welcome-nick-input').value = rnd;
+        document.getElementById('welcome-nick-error').textContent = '';
+    });
+
+    document.getElementById('welcome-start-btn').addEventListener('click', function () {
+        var inp = document.getElementById('welcome-nick-input');
+        var res = validateNickname(inp ? inp.value : '');
+        if (!res.ok) {
+            document.getElementById('welcome-nick-error').textContent = res.error;
+            return;
+        }
+        state.playerNick = res.value;
+        state.nicknameSet = true;
+        if (state.stars < 25) state.stars = 25;
+        saveGame();
+        document.getElementById('welcome-modal').classList.remove('open');
+        playSound('buy');
+        updateAllUI();
+        showToast('Добро пожаловать, ' + state.playerNick + '! Начислено +25 ⭐', '⭐');
+    });
+
+    // Смена никнейма за 30 ⭐ Telegram Stars
+    document.getElementById('open-rename-modal-btn').addEventListener('click', function () {
+        if (state.stars < RENAME_STAR_COST) {
+            showToast('Нужно 30 ⭐ для смены ника! Пополни баланс звёзд.', '⭐');
+            switchTab('shop');
+            return;
+        }
+        document.getElementById('rename-nick-input').value = state.playerNick || '';
+        document.getElementById('rename-nick-error').textContent = '';
+        document.getElementById('rename-modal').classList.add('open');
+    });
+
+    document.getElementById('cancel-rename-btn').addEventListener('click', function () {
+        document.getElementById('rename-modal').classList.remove('open');
+    });
+
+    document.getElementById('confirm-rename-btn').addEventListener('click', function () {
+        if (state.stars < RENAME_STAR_COST) {
+            document.getElementById('rename-modal').classList.remove('open');
+            showToast('Недостаточно ⭐! Нужно 30 ⭐ Telegram Stars.', '⭐');
+            switchTab('shop');
+            return;
+        }
+        var inp = document.getElementById('rename-nick-input');
+        var res = validateNickname(inp ? inp.value : '');
+        if (!res.ok) {
+            document.getElementById('rename-nick-error').textContent = res.error;
+            return;
+        }
+        if (res.value === state.playerNick) {
+            document.getElementById('rename-nick-error').textContent = 'Введи новый никнейм, отличный от текущего.';
+            return;
+        }
+        state.stars -= RENAME_STAR_COST;
+        state.playerNick = res.value;
+        state.nicknameSet = true;
+        saveGame();
+        document.getElementById('rename-modal').classList.remove('open');
+        playSound('buy');
+        updateAllUI();
+        renderLeaderboard();
+        showToast('Никнейм изменён на «' + state.playerNick + '» (-30 ⭐)', '✅');
+    });
+
+    // Переход в магазин по нажатию на баланс звёзд в шапке и покупка наборов
+    document.getElementById('header-stars-btn').addEventListener('click', function () {
+        switchTab('shop');
+    });
+
+    document.getElementById('stars-topup-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-topup-stars]');
+        if (btn) {
+            openTopupModal(btn.getAttribute('data-topup-stars'), btn.getAttribute('data-topup-label'));
+        }
+    });
+
+    document.getElementById('cancel-star-pay-btn').addEventListener('click', function () {
+        document.getElementById('star-pay-modal').classList.remove('open');
+    });
+
+    document.getElementById('confirm-star-pay-btn').addEventListener('click', function () {
+        if (pendingTopupStars > 0) {
+            state.stars += pendingTopupStars;
+            saveGame();
+            playSound('buy');
+            showToast('Зачислено +' + formatNum(pendingTopupStars) + ' ⭐ Telegram Stars!', '⭐');
+            pendingTopupStars = 0;
+        }
+        document.getElementById('star-pay-modal').classList.remove('open');
+        updateAllUI();
+        if (activeTab === 'shop') renderStarShop();
+    });
+
+    document.getElementById('star-packs-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-buy-star-pack]');
+        if (btn) buyStarPack(btn.getAttribute('data-buy-star-pack'));
+    });
+
+    document.getElementById('btn-free-energy').addEventListener('click', activateFreeEnergy);
+    document.getElementById('btn-free-turbo').addEventListener('click', activateFreeTurbo);
+    document.getElementById('btn-claim-daily').addEventListener('click', claimDailyBonus);
+
+    var qCatBtns = document.querySelectorAll('.qcat-btn');
+    for (var qc = 0; qc < qCatBtns.length; qc++) {
+        qCatBtns[qc].addEventListener('click', function () {
+            for (var j = 0; j < qCatBtns.length; j++) qCatBtns[j].classList.remove('active');
+            this.classList.add('active');
+            activeQuestCat = this.getAttribute('data-qcat') || 'daily';
+            renderQuests();
+        });
+    }
+
+    document.getElementById('daily-missions-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-claim-daily-mission]');
+        if (btn) claimDailyMission(btn.getAttribute('data-claim-daily-mission'));
+    });
+
+    document.getElementById('special-tasks-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-special-action]');
+        if (btn) handleSpecialTaskAction(btn.getAttribute('data-special-action'));
+    });
+
+    document.getElementById('special-tasks-container').addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'cipher-code-input') {
+            cipherDraftValue = e.target.value;
+        }
+    });
+
+    document.getElementById('boosters-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-buy-booster]');
+        if (btn) buyBooster(btn.getAttribute('data-buy-booster'));
+    });
+
+    document.getElementById('mining-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-buy-card]');
+        if (btn) buyMiningCard(btn.getAttribute('data-buy-card'));
+    });
+
+    document.getElementById('quests-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-claim-quest]');
+        if (btn) claimQuest(btn.getAttribute('data-claim-quest'));
+    });
+
+    document.getElementById('sound-btn').addEventListener('click', function () {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundButtonUI();
+        saveGame();
+        showToast(state.soundEnabled ? 'Звук монет включён' : 'Звук выключен', state.soundEnabled ? '🔊' : '🔇');
+    });
+
+    document.getElementById('close-offline-btn').addEventListener('click', function () {
+        document.getElementById('offline-modal').classList.remove('open');
+        playSound('buy');
+    });
+
+    document.getElementById('open-reset-btn').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.add('open');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.remove('open');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', function () {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = createDefaultState();
+        turboEndTime = 0;
+        recalculateStats();
+        saveGame();
+        document.getElementById('reset-modal').classList.remove('open');
+        switchTab('tap');
+        updateAllUI();
+        document.getElementById('welcome-nick-input').value = '';
+        document.getElementById('welcome-nick-error').textContent = '';
+        document.getElementById('welcome-modal').classList.add('open');
+        showToast('Прогресс майнера сброшен!', '🔄');
+    });
+
+    /* =========================================================================
+       12. ИГРОВОЙ ЦИКЛ (1 РАЗ В СЕКУНДУ) И ЗАПУСК ПРИЛОЖЕНИЯ
+       ========================================================================= */
+    setInterval(function () {
+        var changed = false;
+
+        if (state.energy < computed.maxEnergy) {
+            state.energy = Math.min(computed.maxEnergy, state.energy + computed.energyRegen);
+            changed = true;
+        }
+
+        autoMinerTickCounter = (autoMinerTickCounter + 1) % 2;
+        if (computed.autoClicks > 0 && autoMinerTickCounter === 0) {
+            var perBotGain = Math.max(1, Math.floor(computed.tapPower * 0.5));
+            var autoGain = computed.autoClicks * perBotGain;
+            state.coins += autoGain;
+            state.totalEarned += autoGain;
+            state.dailyStats.earned += autoGain;
+            changed = true;
+        }
+
+        if (computed.profitPerHour > 0) {
+            var perSec = computed.profitPerHour / 3600;
+            state.coins += perSec;
+            state.totalEarned += perSec;
+            state.dailyStats.earned += perSec;
+            changed = true;
+        }
+
+        state.rivalBonusMult = safeNum(state.rivalBonusMult, 1) + 0.000015;
+
+        if (turboEndTime > 0 && Date.now() < turboEndTime + 1000) {
+            changed = true;
+        }
+
+        if (changed) {
+            updateAllUI();
+            try {
+                if (activeTab === 'boosts') renderBoosters();
+                if (activeTab === 'mining') renderMiningCards();
+                if (activeTab === 'quests') {
+                    if (activeQuestCat === 'daily') renderDailyMissions();
+                    if (activeQuestCat === 'achievements') renderAchievements();
+                }
+                if (activeTab === 'top') renderLeaderboard();
+                if (activeTab === 'shop') renderStarShop();
+            } catch (err) {}
+        }
+    }, 1000);
+
+    setInterval(saveGame, 5000);
+    window.addEventListener('beforeunload', saveGame);
+
+    var earnedWhileAway = loadGame();
+    updateSoundButtonUI();
+    updateAllUI();
+
+    if (!state.nicknameSet) {
+        document.getElementById('welcome-modal').classList.add('open');
+    } else if (earnedWhileAway > 0) {
+        document.getElementById('offline-earned-amount').textContent = '+' + formatNum(earnedWhileAway) + ' SAT';
+        document.getElementById('offline-modal').classList.add('open');
+    }
+});
+</script>
+</body>
+</html>
